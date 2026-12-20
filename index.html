@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日子小島</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3efe5;color:#304b45;font:16px/1.6 system-ui,sans-serif}
+main{max-width:800px;margin:4vh auto;padding:16px}
+header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1{font-size:24px;letter-spacing:.16em;margin:8px 0}
+button,textarea{font:inherit;color:inherit}
+button{border:none;border-radius:8px;padding:6px 10px;background:transparent;cursor:pointer}
+button:hover{background:#efdfc3}
+#today,#export{background:#315850;color:white}
+section{background:#fffdf7;border:1px solid #d9d5c5;box-shadow:0 6px 0 #dbd5c7;border-radius:16px;overflow:hidden}
+canvas{width:100%;display:block;image-rendering:pixelated}
+article{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;padding:22px}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center;gap:2px}
+#grid span,small,footer{font-size:13px;color:#60756c}
+#grid button{padding:6px 0;position:relative;font-variant-numeric:tabular-nums}
+#grid .marked:after{content:"";background:#d78c50;width:5px;height:5px;position:absolute;bottom:1px;left:calc(50% - 2px);border-radius:50%}
+#grid [aria-pressed=true]{background:#315850;color:white}
+#grid [aria-current]{box-shadow:inset 0 0 0 1px #cc925c}
+aside{display:flex;flex-direction:column;background:#f9efcf;padding:15px;border-radius:6px}
+label{font-weight:bold}textarea{border:none;background:repeating-linear-gradient(transparent 0 29px,#decfa3 29px 30px);line-height:30px;resize:vertical;flex:1;min-height:125px;margin:10px 0;padding:0}
+footer{margin-top:20px}#month{min-width:6em;text-align:center}
+@media(max-width:620px){article{grid-template-columns:1fr;padding:14px}main{margin:0 auto;padding:12px}header{gap:0}nav{margin-bottom:10px}}
+</style>
+<main>
+<header><h1>日子小島</h1><nav><button id="prev" aria-label="上個月">◀</button><b id="month"></b><button id="next" aria-label="下個月">▶</button><button id="today">今天</button></nav></header>
+<section><canvas width="320" height="92" aria-label="暮色中的小島與海灣"></canvas>
+<article><div id="grid"></div><aside><label for="note" id="day"></label><textarea id="note" placeholder="寫下今天想記住的事"></textarea><small role="status" id="state"></small></aside></article></section>
+<footer><span>便利貼保存在這個瀏覽器，請另外匯出備份。</span><div><button id="import">匯入便利貼</button><input type="file" accept=".json" id="file" hidden><button id="export">匯出便利貼</button></div></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const c=document.querySelector('canvas').getContext('2d')
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+;['#82b6b7','#9ac7be','#bed7be','#f5d6a2','#ffbf86','#679c9a','#518787','#406e72'].forEach((color,i)=>rect(0,[0,15,25,36,47,55,66,80][i],320,20,color))
+for(let i=-12;i<=12;i++){
+ const w=Math.round(Math.sqrt(156-i*i))
+ rect(220-w,43+i,w*2,1,'#fff2bb')
+}
+for(let i=0;i<14;i++){
+ const x=(i*91+21)%320,y=(i*19+5)%34
+ rect(x,y,22,2,'#ffe6bb');rect(x+6,y-2,10,2,'#ffe6bb')
+}
+for(let x=0;x<320;x++){
+ const h=Math.round(9+7*Math.sin(x/21)+3*Math.cos(x/8))
+ if(x<168||x>254)rect(x,55-h,1,h,'#658c87')
+}
+for(let i=0;i<140;i++){
+ const x=i*73%320,y=56+(i*17)%36
+ rect(x,y,i%11+2,1,Math.abs(x-220)<18?'#f8d29a':'#91b8a6')
+}
+for(const [x,y,d,s] of [[0,72,1,139],[319,82,-1,80]]){
+ for(let i=0;i<s;i++){
+  const a=Math.round(18*(1-i/s)+2*Math.sin(i/9))
+  rect(x+i*d,y-a,1,a+1,'#345958')
+  rect(x+i*d,y-a,1,3,'#82985f')
+  if(i%11===3&&i<s-14){
+   const h=8+(i*7)%20
+   for(let k=0;k<h;k++){
+    const r=Math.floor((k%7+k)/5)
+    rect(x+i*d-r,y-a-h+k,2*r+1,1,'#294e50')
+   }
+  }
+ }
+}
+const key='days-island.v1.notes',pad=x=>String(x).padStart(2,'0')
+const stamp=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
+let date=new Date(), notes={}, ready=true
+function valid(v){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([k,t])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof t==='string'&&Number.isFinite(Date.parse(k))&&new Date(k).toISOString().slice(0,10)===k)}
+try{const data=JSON.parse(localStorage.getItem(key)||'{}');if(!valid(data))throw Error();notes=data}catch{ready=false}
+function save(){
+ try{if(!ready)throw Error();localStorage.setItem(key,JSON.stringify(notes));el('state').textContent='已存於此瀏覽器'}
+ catch{el('state').textContent='未能儲存，請立即匯出便利貼'}
+}
+function show(){
+ const y=date.getFullYear(),m=date.getMonth(),grid=el('grid')
+ el('month').textContent=y+' 年 '+(m+1)+' 月'
+ el('day').textContent=(m+1)+' 月 '+date.getDate()+' 日 · 便利貼'
+ el('note').value=notes[stamp(date)]||''
+ el('state').textContent=ready?'輸入時自動儲存':'儲存空間無法讀取，請另外匯出'
+ grid.replaceChildren()
+ for(const w of '日一二三四五六'){const s=document.createElement('span');s.textContent=w;grid.append(s)}
+ for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+  const d=new Date(y,m,i),b=document.createElement('button')
+  if(i===1)b.style.gridColumnStart=d.getDay()+1
+  b.textContent=i;b.classList.toggle('marked',!!notes[stamp(d)])
+  b.setAttribute('aria-pressed',String(i===date.getDate()))
+  if(stamp(d)===stamp(new Date()))b.setAttribute('aria-current','date')
+  b.onclick=()=>{date=d;show()};grid.append(b)
+ }
+}
+el('note').oninput=e=>{
+ const k=stamp(date),value=e.target.value
+ if(value)notes[k]=value;else delete notes[k]
+ document.querySelector('[aria-pressed=true]').classList.toggle('marked',!!value);save()
+}
+for(const [id,step] of [['prev',-1],['next',1]])el(id).onclick=()=>{date=new Date(date.getFullYear(),date.getMonth()+step,1);show()}
+el('today').onclick=()=>{date=new Date();show()}
+el('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,notes},null,2)],{type:'application/json'}))
+ a.download='days-notes-'+stamp(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+el('import').onclick=()=>el('file').click()
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{
+  const v=JSON.parse(await f.text())
+  if(v.version!==1||!valid(v.notes))throw Error()
+  const count=Object.keys(v.notes).filter(k=>notes[k]&&notes[k]!==v.notes[k]).length
+  if(count&&!confirm('有 '+count+' 天內容不同，確定用匯入的內容覆蓋這些日期？'))return
+  notes={...notes,...v.notes};show();save()
+ }catch{alert('無法讀取這份便利貼備份，請確認檔案。')}
+ finally{e.target.value=''}
+}
+show()
+</script>
+</html>
