@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>日子小島 · 木屋生活｜03C-B 開發試玩版</title>
+<title>日子小島 · 木屋生活｜P02 雪山 開發試玩版</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -136,7 +136,7 @@ nav button[aria-current]:hover:enabled{background:#305545}
 @media(max-width:520px){.guide{flex-wrap:wrap}}
 </style>
 <main>
-<header><h1>日子小島</h1><small>木屋生活　／　03C-B 開發試玩版</small></header>
+<header><h1>日子小島</h1><small>木屋生活　／　P02 雪山 開發試玩版</small></header>
 <nav aria-label="試玩方式">
 <button type="button" disabled id="tab-natural">自然試玩</button>
 <button type="button" disabled id="tab-shell">帶殼歸途</button>
@@ -183,6 +183,9 @@ nav button[aria-current]:hover:enabled{background:#305545}
 </div>
 <div class="review-row" id="artStops" role="group" aria-label="放大定格">
 <span>放大定格</span>
+<button type="button" data-clip="footprints" data-time="14.5">縮小步幅</button>
+<button type="button" data-clip="footprints" data-visit="2" data-time="9.2">對腳印</button>
+<button type="button" data-clip="footprints" data-visit="2" data-time="15.6">回頭</button>
 <button type="button" data-clip="choose" data-time="2.9">選殼</button>
 <button type="button" data-clip="choose" data-time="14.6">包好</button>
 <button type="button" data-clip="carry" data-time="3.5">歸途</button>
@@ -947,6 +950,110 @@ function bookshopStreet(ctx,art,t){
  ctx.restore()
 }
 
+// P02 is a read-only study. No entries in samples, event pools or save data.
+const snowPair=(()=>{
+ const {N01,N14}={"N01": {"duration": 15.9, "lines": [[4.6, 7.8, "真", "這樣比較好走嗎？"], [8.1, 12.4, "桑德拉", "嗯！雪比我想像中還要深呢。"]]}, "N14": {"duration": 16.8, "lines": [[3.1, 7.4, "桑德拉", "真，今天換您踩我的腳印吧！"]]}}
+ const pause=1.2, revisit=N01.duration+pause
+ const length=Number((revisit+N14.duration).toFixed(2))
+ // The deep-snow track is taken from the existing rehearsal at build time.
+ const printX=[112,136,160,184,208,232,256,280,304,328,352,376,391,406,421,436,451]
+const makotoSteps=[0,.7,1.4,2.1,2.8,13.4,13.9,14.4,14.9,15.4,15.9]
+const sandraSteps=[0,.7,1.4,2.1,2.8,13.1,13.8,14.5,15.2,15.7]
+function snowStep(t,steps,start){
+ const i=steps.findLastIndex(at=>t>=at)
+ const at=steps[i],next=steps[i+1],x=printX[start+i]
+ const q=next?progress(t,Math.max(at,next-.7),next):0
+ const reach=next?printX[start+i+1]-x:0
+ return {index:start+i,x:x+Math.round(reach*q),phase:q,moving:q>0,lift:Math.round(reach/6*Math.sin(Math.PI*q))}
+}
+
+ function deep(t){
+  const m=snowStep(t,makotoSteps,6),s=snowStep(t,sandraSteps,3)
+  return {camera:m.x-256,cast:[
+   [m.x,176,m.moving?'walk':'idle',t<3.1||t>=12.4,m.moving?m.phase*.5:t,1,0,Math.round(m.lift/2)],
+   [s.x,176,s.moving?'walk':'idle',true,s.moving?s.phase*.5:t,1,0,s.lift]
+  ],prints:printX.slice(0,m.index+1).map((x,i)=>[x,175+i%2*3,i%2,12,8])}
+ }
+ // Contacts refer to the same alternating footprints in world space.
+ // Sandra makes eight more marks while Makoto carefully follows four.
+ const lead=[0,.7,1.4,2.1,2.8,10.45,11,11.6,12.2,12.8,13.4,14,14.6]
+ const follow=[8.86,10.95,12.1,13.25,14.4]
+ const marks=lead.map((_,i)=>[216+16*i,178+i%2*3,i%2])
+ function stride(i,t){
+  const times=i?lead:follow
+  const index=times.findLastIndex(at=>t>=at)
+  const start=marks[index]||[184,178]
+  const next=marks[index+1],end=times[index+1]
+  const begin=i?(index===4?9.9:times[index]):index<0?7.4:end-1.05
+  const q=end?progress(t,begin,end):0
+  // A short weight shift, then raise the boot, reach and plant. Do not
+  // restart the walk cycle on every contact or drift during a held pose.
+  const reach=i?q:progress(q,.19,1)
+  const u=reach*reach*(3-2*reach)
+  const x=Math.round(start[0]+(next?next[0]-start[0]:0)*u)
+  const y=Math.round(start[1]+(next?next[1]-start[1]:0)*u)
+  const right=!i||t<14.94
+  const lean=i?0:.13*Math.sin(q*Math.PI)
+  const lift=Math.round((i?1:3)*Math.sin(reach*Math.PI))
+  const phase=((index+2)*2+2*reach-i)/7
+  // Front boot on the 64 px Makoto sheet is three pixels forward
+  // of the pivot. Leave the compressed snow visible below the sole.
+  return [i?x:x-3,y-2,q?'walk':'idle',right,q?phase:t,1,lean,lift]
+ }
+ function shallow(t){
+  const cast=[stride(0,t),stride(1,t)]
+  const camera=Math.round((cast[0][0]+cast[1][0])/2)-240
+  const prints=[]
+  for(const [i,mark] of marks.entries()){
+   if(t<lead[i])break
+   if(t>=follow[i])prints.push([...mark,14,8])
+   prints.push([...mark,8,6])
+  }
+  return {camera,cast,prints}
+ }
+ function paint(time,actor,path){
+  const later=time>=revisit
+  const pose=later?shallow:deep
+  const t=later?Math.round((time-revisit)*1e6)/1e6:Math.min(time,N01.duration)
+  const {camera,cast,prints}=pose(t)
+  path('snow',camera)
+  for(const [x,y,side,w,h] of prints){
+   ctx.drawImage(art.prop_snow_bootprint,side*12,0,12,8,x-camera-w/2,y-h/2,w,h)
+  }
+  terrainFX.paint('snow','ground',t,(at,emit,ground)=>{
+   const frame=pose(at)
+   ground('snow',frame.camera)
+   frame.cast.forEach(([x,...args],i)=>emit(i,x-frame.camera,...args))
+  },{scriptSteps:true})
+  cast.forEach(([x,...args],i)=>actor(i,x-camera,...args))
+  const fade=later?1-progress(t,0,.35):progress(time,N01.duration,revisit-.35)
+  if(fade){
+   ctx.save()
+   ctx.globalAlpha=fade
+   ctx.fillStyle='#e5eef5'
+   ctx.fillRect(0,0,480,240)
+   ctx.restore()
+  }
+  const line=(later?N14:N01).lines.find(([a,b])=>t>=a && t<b)
+  if(line){
+   const i=line[2]==='真'?0:1
+   const x=cast[i][0]-camera
+   const zoom=el('magnify').getAttribute('aria-pressed')==='true'
+   showSpeech({i,x:zoom?2*(x-120):x},line[3],zoom?94:122)
+  }else showSpeech()
+  return later?'第二趟 · 淺雪':time>N01.duration?'另一次上山':'第一趟 · 深雪'
+ }
+ // Eligibility contract for the later integration. Only fixtures exercise it
+ // here: the two-shot study never creates, reads or promotes a completion.
+ function eligible({route,depth,trip},history){
+  const serial=n=>Number.isSafeInteger(n)&&n>0
+  return route==='snow' && depth==='shallow' && serial(trip) &&
+   history.some(h=>h?.id==='N01' && h.mode==='natural' && h.completed===true &&
+    h.route==='snow' && h.depth==='deep' && serial(h.trip) && h.trip<trip)
+ }
+ return {deep,shallow,paint,length,revisit,eligible}
+})()
+
 // Art studies have no plan, event, storage lease or journal. Every pose
 // and prop is a function of the scrub position, including reverse seeks.
 function strip(key,width,frame,x,y,flip=false){
@@ -1080,6 +1187,9 @@ function exhibits(){
  const room=(stage,offset=0)=>t=>draw({stage,t:t+offset,style:0,airTime:t})
  // Zoom uses a 240 × 120 window in the 480 × 240 source.
  return {
+  footprints:['腳印與再訪',snowPair.length,120,75,
+   t=>draw({study:'snowPair',t}),
+   '預置兩趟，不記入手帳。第一趟〈腳印〉看真縮短步幅。第二趟〈再訪・換我了〉看真跟踩，桑德拉回頭。'],
   frost:['雪地 · 等待與追上',18,120,87,
    t=>draw({stage:'trail',route:'snow',style:0,t,airTime:t}),
    '第 8 秒桑德拉停下，第 10 秒真回頭等她。第 14 秒看她快步追上。'],
@@ -1117,10 +1227,12 @@ function createReview(){
  for(const [key,[title]] of Object.entries(clips))select.add(new Option(title,key))
  const requested=new URLSearchParams(location.search).get('fx')
  select.value=({snow:'frost',sand:'dunes'})[requested]||'sleep'
+ if(new URLSearchParams(location.search).get('story')==='snow')select.value='footprints'
  let time=0,last=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
  let slow=false,zoom=false
  function paint(){
   const [title,length,x,y,render,note]=clips[select.value]
+  if(select.value!=='footprints')showSpeech()
   textAt('place',title)
   textAt('where',render(time))
   textAt('artNote',note)
@@ -1152,6 +1264,7 @@ function createReview(){
    paused=true
    select.value=button.dataset.clip
    time=Number(button.dataset.time)
+   if(button.dataset.visit)time+=snowPair.revisit
    magnify(true)
   }
  }
@@ -2360,6 +2473,7 @@ function draw(state=p){
   return t<packed?'整理隨身行囊':'兩人準備踏上歸途'
   }
  }
+ if(state.study==='snowPair')return snowPair.paint(t,actor,drawPath)
  if(state.study==='give'){
   cabinScene(stage,t,actor,state,{id:'S01-2',time:airTime-t,study:true})
   return '真與桑德拉在爐邊聽海'
