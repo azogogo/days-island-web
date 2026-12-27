@@ -120,6 +120,8 @@ nav button[aria-current]{color:white;background:#305545;border-color:#305545}
 nav button[aria-current]:hover:enabled{background:#305545}
 #volatile{background:#ffe0ac;padding:8px 12px;border-radius:6px}
 .reviewing :is(.track,.foot,.bottom:not(.art-controls),#controls>details,#controls>p,#totals,#again,#info){display:none}
+#artStops{margin-top:12px;padding-top:10px;border-top:1px solid #dfccaa;font-size:14px;color:#654d32}
+#artStops button{min-height:36px;font-size:14px;padding:5px 9px}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　L4A 開發試玩版</small></header>
@@ -164,6 +166,16 @@ nav button[aria-current]:hover:enabled{background:#305545}
 <button id="restartArt">重播</button>
 <button id="slowArt" aria-pressed="false">半速</button>
 <output id="artTime" for="scrub"></output>
+</div>
+<div class="review-row" id="artStops" role="group" aria-label="放大定格">
+<span>放大定格</span>
+<button type="button" data-clip="sleep" data-time="10">熟睡</button>
+<button type="button" data-clip="depart" data-time="4.3">出門</button>
+<button type="button" data-clip="returnHome" data-time="0.8">夜歸</button>
+<button type="button" data-clip="woods" data-time="1">瀑布</button>
+<button type="button" data-clip="bay" data-time="1">白天海浪</button>
+<button type="button" data-clip="bay" data-time="9">夜間海灣</button>
+<button type="button" data-clip="high" data-time="1">溪流</button>
 </div>
 <p id="artNote"></p>
 </div>
@@ -1089,7 +1101,20 @@ function createReview(){
  el('restartArt').onclick=begin
  el('playArt').onclick=()=>{paused=!paused;last=performance.now();paint()}
  el('slowArt').onclick=e=>{slow=!slow;e.target.setAttribute('aria-pressed',slow)}
- el('magnify').onclick=e=>{zoom=!zoom;e.target.setAttribute('aria-pressed',zoom);paint()}
+ function magnify(value){
+  zoom=value
+  el('magnify').setAttribute('aria-pressed',zoom)
+  paint()
+ }
+ el('magnify').onclick=()=>magnify(!zoom)
+ for(const button of el('artStops').querySelectorAll('button')){
+  button.onclick=()=>{
+   paused=true
+   select.value=button.dataset.clip
+   time=Number(button.dataset.time)
+   magnify(true)
+  }
+ }
  seek.oninput=()=>{paused=true;time=Number(seek.value);paint()}
  function frame(now){
   if(now-last>=1000/30-.5){
