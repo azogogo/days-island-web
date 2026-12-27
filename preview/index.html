@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>日子小島 · 木屋生活｜L4B3 開發試玩版 · FX1</title>
+<title>日子小島 · 木屋生活｜03C-B 開發試玩版</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -136,7 +136,7 @@ nav button[aria-current]:hover:enabled{background:#305545}
 @media(max-width:520px){.guide{flex-wrap:wrap}}
 </style>
 <main>
-<header><h1>日子小島</h1><small>木屋生活　／　L4B3 開發試玩版 · FX1</small></header>
+<header><h1>日子小島</h1><small>木屋生活　／　03C-B 開發試玩版</small></header>
 <nav aria-label="試玩方式">
 <button type="button" disabled id="tab-natural">自然試玩</button>
 <button type="button" disabled id="tab-shell">帶殼歸途</button>
@@ -201,7 +201,7 @@ nav button[aria-current]:hover:enabled{background:#305545}
 </section>
 <div class="foot"><span id="status"></span><small id="weather"></small><button id="hints" aria-pressed="false">隱藏提示</button></div>
 <details id="journal"><summary>試玩手帳與試演</summary>
-<p>到過的地方　<span id="arrivals"></span></p><p>本趟已完成　<span id="facts"></span></p>
+<p>到過的地方　<span id="arrivals"></span></p><p>記住的去程開場　<span id="opening"></span></p><p>本趟已完成　<span id="facts"></span></p>
 <div class="panel">
 <div class="pair"><select id="memory" aria-label="已完成的回憶"></select><button id="replay">重播</button></div>
 <div class="pair"><select id="sample" aria-label="試演片段"></select><button id="try">試演</button></div>
@@ -758,6 +758,7 @@ function chooseMoment(state,context,random=Math.random){
  // Prefer local discoveries, then stories. Break equal ties by emotional contrast.
  let pool=rows.filter(r=>!r.reason)
  const eligible=pool.map(r=>r.scene.id)
+ if(stage==='trail' && !fixture)pool=openingPool(pool,state.lastOpening)
  function prefer(score,label){
   const best=Math.min(...pool.map(score))
   pool=pool.filter(r=>{
@@ -1167,6 +1168,34 @@ function createReview(){
  return {frame,show(){last=performance.now();paint()}}
 }
 
+// D50: only a completed, independently drawn opening can be remembered.
+// The journal already follows the active profile through home, stays and export.
+function isOpening(id){
+ return sceneById(id)?.stage==='trail' && !chained.has(id)
+}
+function validOpening(data){
+ if(!Object.hasOwn(data,'lastOpening'))return true
+ const id=data.lastOpening,scene=sceneById(id)
+ return isOpening(id) && lifeRoutes.some(route=>
+  (!scene.route || scene.route===route) && data.places[route][id]>0)
+}
+function openingPool(pool,id){
+ if(!id || pool.length<2)return pool
+ return pool.filter(row=>{
+  if(row.scene.id!==id)return true
+  row.reason='上一趟的開場'
+  return false
+ })
+}
+function onDraw(scene){
+ // Skipping before the draw never enters here. A real quiet stretch clears
+ // the previous opening in the same checkpoint as the roll, not on arrival.
+ if(fixture || p.stage!=='trail' || scene || !book.lastOpening)return book
+ const next={...book}
+ delete next.lastOpening
+ return next
+}
+
 // Read only the last few seconds of the same poses that draw the actors.
 // No timers, event dispatch, random draws or persistent particle queues.
 const terrainFX=(()=>{
@@ -1375,6 +1404,12 @@ function loadLife(handover){
   const saved=source===null?books.blank():books.decode(source)
   const q=source!==null && restore(progressRaw,source,saved)
   if(progressRaw!==null && !q)notice='進度不符，已保留 L4 手帳並從木屋開始。'
+  // FX1 and older journals lack this field. Only surviving facts from
+  // a validated trip can identify an opening. Never infer it from recent.
+  if(q && !fixture && !saved.lastOpening){
+   const id=q.facts.find(isOpening)
+   if(id)saved.lastOpening=id
+  }
   p=q||fresh()
   if(p.live && !sceneById(p.live.id).coast && !handover && !p.paused && !p.live.hold)p.live.time=-(sceneById(p.live.id).lead||0)
   commit(p,saved)
@@ -1413,6 +1448,7 @@ function journalModel(routes,scenes){
    if(place!=='sea' && (S01 || S14 || S12 || data.places[place]['S01-2']) || place!=='snow' && data.places[place].N11)throw Error()
   }
   const keys=['version','day','firstDay','last','places','recent']
+  if(Object.hasOwn(data,'lastOpening'))keys.push('lastOpening')
   if(!exact(data,[...keys,'arrivals']) || data.version!==5 ||
      !Number.isSafeInteger(data.day) || data.day<0 || !Array.isArray(data.arrivals) ||
      new Set(data.arrivals).size!==data.arrivals.length || data.arrivals.some(p=>!places.includes(p)) ||
@@ -1438,6 +1474,7 @@ function journalModel(routes,scenes){
   if(!Array.isArray(data.recent) || data.recent.length>2 ||
      data.recent[0]!==data.last?.id || new Set(data.recent).size!==data.recent.length ||
      data.recent.some(id=>!ids.includes(id)||!places.some(p=>data.places[p][id])))throw Error()
+  if(!validOpening(data))throw Error()
   return data
  }
 
@@ -1513,7 +1550,7 @@ function flush(){
   try{
    if(raw!==progressRaw)lifeStorage.setItem(journeyKey,raw)
   }catch(error){
-   if(state.shell && previous!==null && previous!==source &&
+   if(previous!==null && previous!==source &&
       lifeStorage.getItem(journalKey)===data && lifeStorage.getItem(journeyKey)===progressRaw){
     lifeStorage.setItem(journalKey,previous)
     source=previous
@@ -2359,6 +2396,8 @@ function draw(state=p){
 function profileUI(busy){
  const title=fixture?fixture.label+'，試看不計次':seeded?'自然抽選 · 種子 '+initialSeed:'自由安排 · 獨立試玩存檔'
  textAt('modeLabel',title)
+ const opening=sceneById(book.lastOpening)
+ textAt('opening',opening?'〈'+opening.title+'〉':'尚無紀錄')
  el('again').hidden=!fixture&&!seeded
  el('again').disabled=busy || !!preview
  if(fixture){
@@ -2487,6 +2526,7 @@ function record(state,id){
  const b=structuredClone(book)
  if(id==='overnight')b.day++
  else remember(b,state.route,id)
+ if(state.stage==='trail' && isOpening(id))b.lastOpening=id
  if((id==='overnight' || books.reached(b.places[state.route])) && !b.arrivals.includes(state.route)){
   b.arrivals.push(state.route)
  }
@@ -2578,7 +2618,7 @@ function tick(dt){
    const {scene}=chooseMoment(book,sky,()=>randomFor(next))
    if(scene)next.live=newEvent(scene)
    if(scene?.id==='S01')next.shellProfile=journeyKey
-   commit(next)
+   commit(next,onDraw(scene))
    return
   }
   if(end>=stageLength[p.stage]){advance();return}
