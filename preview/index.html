@@ -170,7 +170,7 @@ nav button[aria-current]:hover:enabled{background:#305545}
 <div class="review-row" id="artStops" role="group" aria-label="放大定格">
 <span>放大定格</span>
 <button type="button" data-clip="sleep" data-time="10">熟睡</button>
-<button type="button" data-clip="depart" data-time="4.3">出門</button>
+<button type="button" data-clip="depart" data-time="7.3">出門</button>
 <button type="button" data-clip="returnHome" data-time="0.8">夜歸</button>
 <button type="button" data-clip="woods" data-time="1">瀑布</button>
 <button type="button" data-clip="bay" data-time="1">白天海浪</button>
@@ -1058,7 +1058,7 @@ function exhibits(){
  // Zoom uses a 240 × 120 window in the 480 × 240 source.
  return {
   sleep:['入睡與起床',nightLength,0,72,room('stay',bedtime.stay),'第 8～22 秒看兩人面對面呼吸。拖曳時間軸可停格。'],
-  depart:['日間出門',stageLength.depart,240,25,room('depart'),'第 4～5 秒看兩人先後跨過門檻。'],
+  depart:['日間出門',stageLength.depart,240,25,room('depart'),'前 4 秒看地圖與行囊，第 7～8 秒看兩人先後跨過門檻。'],
   returnHome:['夜歸到天亮',stageLength.returnHome,240,25,room('returnHome'),'開頭看夜間門景。入睡後放大會切到床邊。'],
   meal:['爐火與餐桌',12,190,120,room('meal'),'第 2 秒湯鍋煮沸，第 6 秒換成湯碗。'],
   study:['書桌與小燈',10,55,120,room('study'),'第 5 秒切換紙筆和書本。'],
@@ -1156,10 +1156,21 @@ function validPath(q,b){
  if(sceneById(id)?.p01 && !availableOnPath(id,routeSky(q.route,q.stage,b.day,eventTime.trail)))return false
  return true
 }
+// Extend only these two L4 transitions. Older paused saves already past
+// packing must reappear at the same point on the floor, not back at the map.
+const packingExtra=3
 function restore(raw,source,b){
  let q
  try{q=JSON.parse(raw)}catch{return null}
- return validLife(q,revision(source),b) && validPath(q,b)?q:null
+ if(!validLife(q,revision(source),b) || !validPath(q,b))return null
+ if(q.packingExtra===undefined){
+  if(q.stage==='depart'||q.stage==='leave'){
+   if(q.t>=lifeSeconds[q.stage])return null
+   if(q.t>=(q.stage==='depart'?1.14:1.7))q.t+=packingExtra
+  }
+  q.packingExtra=packingExtra
+ }
+ return q.packingExtra===packingExtra?q:null
 }
 function loadLife(handover){
  failure=notice=''
@@ -1235,12 +1246,13 @@ function revision(source){
 
 const bedtime={stay:lifeSeconds.stay,returnHome:lifeSeconds.returnHome}
 const nightLength=30
-const stageLength={...lifeSeconds,stay:bedtime.stay+nightLength,returnHome:bedtime.returnHome+nightLength}
+const stageLength={...lifeSeconds,
+ depart:lifeSeconds.depart+packingExtra,leave:lifeSeconds.leave+packingExtra,stay:bedtime.stay+nightLength,returnHome:bedtime.returnHome+nightLength}
 const books=journalModel(routes,interludes)
 const sceneById=id=>interludes.find(s=>s.id===id)
 function fresh(){
  return {...newLife(),version:2,style:0,t:0,airTime:0,live:null,pending:null,
-  fullTrip:false,settled:false,facts:[],items:[],nextRoute:fixture?.route??null,onward:null,
+  fullTrip:false,settled:false,facts:[],items:[],nextRoute:fixture?.route??null,onward:null,packingExtra,
   paused:matchMedia('(prefers-reduced-motion: reduce)').matches,manual:false,visited:false,
   seed:initialSeed===null?null:Number(initialSeed)>>>0}
 }
@@ -1555,12 +1567,14 @@ function doorLayer(stage,t){
 }
 function cabinScene(stage,t,actor){
  const returning=stage==='returnHome',departing=stage==='depart'
+ // Only the doorway choreography waits. The hearth and pose strips keep playing.
+ const doorTime=departing?Math.max(0,t-packingExtra):t
  const night=t-bedtime[stage],light=roomLight(stage,t),bed=bedFrame(night)
  const layer=name=>ctx.drawImage(art['cabin_'+name],0,0)
  layer('base')
  layer((returning && night<0)||light.dark>=.5?'window_night':'window')
  layer('curtain')
- layer(doorLayer(stage,t))
+ layer(doorLayer(stage,doorTime))
  layer('shelf')
  layer('hearth')
  layer('hearth_light')
@@ -1601,7 +1615,7 @@ function cabinScene(stage,t,actor){
   bedside(0)
  }else if(departing||returning){
   for(const i of [0,1]){
-   const m=doorway(stage,t,i)
+   const m=doorway(stage,doorTime,i)
    move(i,m.x,m.y,m.pose,m.right,m.alpha)
   }
  }else{
@@ -1644,7 +1658,7 @@ function cabinScene(stage,t,actor){
   return '新的一天開始了'
  }
  if(returning)return t<2.65?'兩人先後走進木屋':t<5?'從門口走回爐邊':'兩人回到家了'
- if(departing)return t<1.4?'確認地圖，整理行囊':t<3.68?'兩人向門口走去':'從木屋出發'
+ if(departing)return doorTime<1.42?'確認地圖，整理行囊':doorTime<3.68?'兩人向門口走去':'從木屋出發'
  if(stage==='stay')return t<3?'走到爐邊':t<20?'兩人在爐邊一起看書':'桑德拉闔上了書'
  return t<2.4?'真走向壁爐':t<9?'桑德拉在窗邊停了一會兒':'兩人在桌邊會合'
 }
@@ -1701,8 +1715,10 @@ function draw(state=p){
   for(const a of cast)
 
    if(tracks===outward && route!=='woods' && time>=14){
-    const mark=joinPath(a.i,a.x,a.y,a.elapsed,route,time)
-    actor(a.i,mark.x,mark.y,a.pose,a.right,mark.elapsed,a.rate)
+    // Keep one distance clock across the sprint and normal walking cues.
+    const elapsed=(offset+a.x-outward[a.i](14).x)/30
+    const mark=joinPath(a.i,a.x,a.y,elapsed,route,time)
+    actor(a.i,mark.x,mark.y,a.pose,a.right,mark.elapsed)
    }else actor(a.i,a.x,a.y,a.pose,a.right,a.elapsed,a.rate)
   return cast
  }
@@ -1844,12 +1860,13 @@ function draw(state=p){
   destination(route,t+duration.visit)
   environment()
   const feet=sites[route][1]
+  const packed=1.7+packingExtra
   for(let i=0;i<2;i++){
-   const u=clamp((t-(i?2.05:2.7))/3.3)
-   const pose=t<.6?'rest':t<1.7?(i?'map':'crouch'):u>0?'walk':'idle'
-   actor(i,(i?214:267)-u*92,feet[i],pose,i===1&&t<1.7)
+   const u=clamp((t-packed-(i?.35:1))/3.3)
+   const pose=t<.6?'rest':t<packed?(i?'map':'crouch'):u>0?'walk':'idle'
+   actor(i,(i?214:267)-u*92,feet[i],pose,i===1&&t<packed)
   }
-  return t<2?'整理隨身行囊':'兩人準備踏上歸途'
+  return t<packed?'整理隨身行囊':'兩人準備踏上歸途'
  }
  const current=preview?.scene||sceneById(p.live?.id)
  if(current?.p01)return playOnPath(current,(preview||p.live).time,sky)
