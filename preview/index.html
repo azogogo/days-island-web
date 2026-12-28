@@ -146,6 +146,104 @@ nav button[aria-current]:hover:enabled{background:#305545}
  #program select{flex-basis:100%;width:100%;font-size:15px}
  #program .row{gap:4px}
 }
+#openStudio{font-size:14px;color:#225a4b;font-weight:bold}
+body.directing{background:#f4f1e7;color:#263e36}
+#studio{--pine:#205748;--edge:#d7d6c4;--muted:#627367;max-width:1232px;margin:auto;padding:18px 24px 32px;font-size:15px;line-height:1.5}
+#studio :is(button,select,input){font:inherit;font-size:14px;line-height:1.35;color:var(--pine);border:1px solid var(--edge);border-radius:7px;background:#fffef8;min-height:35px;padding:6px 11px}
+#studio button{font-weight:600}
+#studio button:hover:enabled{background:#f1efdf}
+#studio :is(button.accent,button[aria-pressed=true]){background:var(--pine);border-color:var(--pine);color:#fff}
+#studio :is(button.accent,button[aria-pressed=true]):enabled:hover{background:#306953}
+#studio :focus-visible{outline:3px solid #e58c35;outline-offset:1px}
+#studio :is(.mast,.brand,.actions,.stack,.strip,.line,.transport,.jump,.editRow,.actors,#edFrames){display:flex;align-items:center;gap:7px}
+#studio :is(.mast,.strip,.line,.editRow){justify-content:space-between}
+#studio .brand{font-size:17px;gap:11px}
+#studio .brand svg{width:32px}
+#studio .brand strong{font:700 24px/1.5 serif;letter-spacing:.09em;color:var(--pine)}
+#studio .brand span{padding-left:13px;border-left:1px solid #c7c6b3}
+#studio .brand b{color:#99541b;background:#fce3b7;padding:2px 7px;border-radius:5px;font-size:12px}
+#studio section{border-color:var(--edge);background:#fffdf6;box-shadow:0 2px 2px #433f2509}
+#edScenes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+#studio #edScenes button{background:#fffcf4;display:flex;text-align:left;align-items:center;gap:13px;padding:6px;border-radius:10px}
+#edScenes canvas{width:100px;border-radius:6px}
+#edScenes span{font-size:16px}
+#edScenes small{display:block;font-size:12px;color:var(--muted);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#studio #edScenes button[aria-pressed=true]{border-color:var(--pine);background:#e3eddf;box-shadow:inset 0 0 0 1px var(--pine);color:var(--pine)}
+#studio .desk{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:16px;align-items:start}
+#studio :is(.inspect,.ledger){padding:16px}
+#studio .strip{padding:10px 14px}
+#studio #stage{position:relative;aspect-ratio:2;overflow:hidden;touch-action:none;user-select:none;cursor:grab}
+#studio #stage:active{cursor:grabbing}
+#studio #stage.comparing{cursor:default}
+#edOutline{position:absolute;border:1.5px dashed #fff6ca;box-shadow:0 0 0 1px #39321e66;border-radius:5px;pointer-events:none}
+#edOutline span{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);color:#fff8dc;border-radius:5px;font-weight:bold;white-space:nowrap;background:#194e44;padding:2px 7px;font-size:12px}
+#edOutline:after{content:'';position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);border:2px solid #fff;border-radius:100%;background:#e48537;width:7px;height:7px;box-shadow:0 0 0 1px #4f381e}
+#edDialogue{background:#1c4138;color:#fff6da;padding:8px 16px;min-height:37px;font-size:14px;text-align:center}
+#studio .transport{padding:12px 15px 5px}
+#edTime{margin-left:auto;font:600 14px monospace;color:#395343}
+#studio .rail{margin:0 17px 5px;position:relative}
+#studio #edSeek{cursor:pointer;display:block;accent-color:var(--pine);width:100%;margin:0;padding:0;border:none}
+#edMarks{position:absolute;bottom:1px;left:8px;right:8px;pointer-events:none}
+#edMarks i{position:absolute;transform:translateX(-50%) rotate(45deg);width:7px;height:7px;background:#c36b29}
+#studio .jump{padding:7px 16px 15px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+#studio .jump button,#studio .editRow button,#studio #edAuto{font-size:13px;min-height:30px;padding:4px 9px}
+#studio .line strong{font-size:16px}
+#studio .line span{font-size:13px;color:var(--muted)}
+#studio .actors{margin:11px 0}
+#studio .actors button{display:flex;justify-content:center;gap:5px;align-items:center;flex:1;padding:3px}
+#studio .actors canvas{width:36px}
+#studio .coords{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;padding-bottom:15px;margin-bottom:13px;border-bottom:1px solid var(--edge)}
+#studio label{display:flex;min-width:0;width:auto;margin:0;color:var(--muted);align-items:center;gap:4px;font-size:13px}
+#studio .coords input{width:100%;min-width:0;padding:5px}
+#edPoses{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+#studio #edPoses button{font-size:12px;padding:1px 0 4px;color:#42534a}
+#studio #edPoses button[aria-pressed=true]{color:#174838;border-color:#367057;background:#deebda;box-shadow:inset 0 0 0 1px #367057}
+#edPoses canvas{width:49px;max-width:100%;margin:auto}
+#studio #edFrames{justify-content:space-between;margin:9px 0}
+#studio .inspect p{color:var(--muted);font-size:13px;margin:11px 0}
+#edReset{width:100%}
+#studio .ledger{margin-top:16px}
+#edRows{margin:10px 0;border-block:1px solid var(--edge);max-height:210px;overflow:auto}
+#studio .editRow{font-size:14px;padding:5px 2px}
+#studio .editRow.active{background:#e8f1e3}
+#studio .editRow span{flex:1}
+#studio .editRow button{white-space:nowrap}
+#studio a{color:var(--pine);font-weight:bold;white-space:nowrap}
+#edNotice{background:#ffedbe;color:#71421b;margin-top:12px;padding:9px 14px;border-radius:8px}
+#studio #edSaved.warn{color:#a44412;font-weight:bold}
+@media(max-width:930px){
+ #studio{padding:12px}
+ #studio .desk{grid-template-columns:minmax(0,1fr) 267px;gap:10px}
+ #studio :is(.inspect,.ledger){padding:10px}
+ #edScenes canvas{width:72px}
+ #studio #edScenes button{gap:7px}
+}
+@media(max-width:760px){
+ #studio .desk{display:block}
+ #studio .inspect{margin-top:12px}
+ #studio .mast{flex-wrap:wrap}
+ #edScenes{margin:10px 0;gap:5px}
+ #studio #edScenes button{display:block;text-align:center;padding:4px}
+ #edScenes canvas{width:100%;max-width:115px;margin:auto}
+ #edScenes span{font-size:14px}
+ #edScenes small{font-size:11px}
+ #studio .brand{gap:7px;font-size:15px}
+ #studio .brand strong{font-size:21px}
+ #studio :is(.strip,.transport,.jump){padding:8px;gap:4px}
+ #studio .stack{gap:4px}
+ #studio button,#studio .jump button{font-size:13px;padding:5px 7px}
+ #studio .line{flex-wrap:wrap}
+ #studio .actions{width:100%}
+ #studio .actions button{flex:auto}
+ #edTime{font-size:12px}
+ #edOutline span{font-size:11px}
+}
+@media(max-width:380px){
+ #studio{padding:7px}
+ #studio button{font-size:12px;padding:4px 5px}
+ #edTime{font-size:11px}
+ #studio .strip{flex-wrap:wrap}
+}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -192,6 +290,7 @@ nav button[aria-current]:hover:enabled{background:#305545}
 <button id="priorScene">上一幕</button><button id="nextScene">下一幕</button>
 <button id="cueMode" aria-pressed="false">逐句</button>
 <button id="foley" aria-pressed="false">音效</button>
+<a id="openStudio" href="?story=editor#cabin">演出編輯器 E1</a>
 <button id="linkScene">複製本幕連結</button>
 </div>
 </div>
@@ -257,7 +356,59 @@ nav button[aria-current]:hover:enabled{background:#305545}
 <p>每個種子獨立存檔，重開會接續上次進度。選「從木屋重看」可重置該組。自然試玩不保證遇見指定故事。</p></details>
 <p>留家、返家都會睡到天亮。晚數只計露營。連續留家兩次後會出門。從出門到歸途之間跳段，該趟不列入完整旅行。跳過露營也不會增加過夜。</p>
 </fieldset>
-</main>
+</main><div id="studio" hidden>
+ <div class="mast">
+  <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#c77039" d="M28 1h6v12h-6z"/><path fill="#286153" d="M16 0h4v4h5v4h5v4h4v4h2v3h-5v13H5V19H0v-3h2v-4h4V8h5V4h5z"/><path fill="#ffdc90" d="M10 18h6v6h-6zm10 0h7v14h-7z"/></svg>
+   <strong>日子小島</strong><span>演出編輯器</span><b>E1</b>
+  </div>
+  <div class="actions">
+   <button id="edImport">匯入</button><input type="file" id="edFile" accept=".json" hidden>
+   <button id="edDownload">匯出 JSON</button><button class="accent" id="edCopy">複製修改資料</button>
+  </div>
+ </div>
+ <div id="edNotice" role="status" hidden></div>
+ <div id="edScenes" aria-label="選擇試演"></div>
+ <div class="desk">
+  <section class="work">
+   <div class="strip">
+    <div class="stack"><button id="edUndo" title="復原 Ctrl+Z">↶ 復原</button><button id="edRedo" title="重做 Ctrl+Y">↷ 重做</button></div>
+    <div class="stack"><button id="edBefore" aria-pressed="false">看原版</button><button id="edZoom" title="以選取的角色為中心放大">放大 ×2</button></div>
+   </div>
+   <div id="edScreen"></div>
+   <div id="edDialogue"></div>
+   <div class="transport">
+    <button id="edPlay" class="accent">▶ 播放</button>
+    <button id="edStart">回開頭</button><button id="edSlow" aria-pressed="false">半速</button>
+    <output id="edTime" for="edSeek"></output>
+   </div>
+   <div class="rail"><input type="range" id="edSeek" aria-label="演出時間" step="0.01" min="0"><div id="edMarks"></div></div>
+   <div class="jump" id="edStops"></div>
+  </section>
+  <section class="inspect">
+   <div class="line"><strong>角色調整</strong><span id="edPoint"></span></div>
+   <div class="actors"><button id="edMakoto">真</button><button id="edSandra">桑德拉</button></div>
+   <div class="coords">
+    <label>X<input id="edX" type="number" step="1" min="20" max="460" aria-label="角色 X 座標"></label>
+    <label>Y<input id="edY" type="number" step="1" min="55" max="236" aria-label="角色 Y 座標"></label>
+    <button id="edFlip" aria-pressed="false">⇄ 翻轉</button>
+   </div>
+   <div class="line"><strong>動作</strong><button id="edAuto">跟隨原演出</button></div>
+   <div id="edPoses"></div>
+   <div id="edFrames" hidden>
+    <label>播放<select id="edRate"><option value="0.5">半速</option><option value="1">原速</option><option value="2">兩倍</option></select></label>
+    <label>圖格<select id="edStill"></select></label>
+   </div>
+   <p>拖曳人物或用方向鍵微調，按住 Shift 每次移動 5 像素。修改從當前時間生效，沿用原本走位，直到該角色的下一個修改點。</p>
+   <button id="edReset">從此刻恢復原演出</button>
+  </section>
+ </div>
+ <section class="ledger">
+  <div class="line"><strong id="edCount">本幕修改</strong><span id="edSaved" role="status"></span></div>
+  <div id="edRows"></div>
+  <div class="line"><a id="edReturn" href="?story=collection#cabin">回演出合輯 ↗</a><span>複製或匯出會包含三幕修改，請自行傳回。</span></div>
+ </section>
+</div>
+
 <script>
 'use strict'
 const el=id=>document.getElementById(id)
@@ -281,7 +432,9 @@ function chooseProfile(id){
  journeyKey=prefix+'.journey.v2'
  journalKey=prefix+'.journal.v5'
 }
+const editing=new URLSearchParams(location.search).get('story')==='editor'
 function initialMode(){
+ if(editing)return 'cabin'
  const seed=new URLSearchParams(location.search).get('seed')
  return location.hash.slice(1)||(seed!==null?'seed='+seed:'natural')
 }
@@ -1615,6 +1768,9 @@ const collection=(()=>{
   }
   for(const t of scene.stops)add(t.toFixed(2)+' 秒',()=>freeze(t))
   if(scene.id==='H47')add(awake?'改看熟睡':'改看醒來',()=>{awake=!awake;change(n)})
+  const link=el('openStudio')
+  link.hidden=!['H47','N12','H06'].includes(scene.id)
+  if(!link.hidden)link.href='?story=editor&scene='+scene.id+'#cabin'
   textAt('linkScene','複製本幕連結')
  }
  function setup(move,stop){
@@ -1739,7 +1895,7 @@ const collection=(()=>{
   for(let k=0;k<3;k++)box(-6+4*k,-15,2,2,cream)
   ctx.restore()
  }
- function cabin(t,night=false,open=false,sleep=null,empty=false){
+ function roomLayers(scene,t,night=false,open=false,sleep=null,empty=false){
   const layer=k=>background('cabin_'+k)
   layer('base');layer(night?'window_night':'window');layer('curtain');layer(open?'door_open':'door_closed')
   if(!empty)layer('shelf')
@@ -1750,7 +1906,7 @@ const collection=(()=>{
   if(sleep)sleepers({tucked:sleep,frame})
   layer(sleep?'quilt_breath_0'+(frame+1):'quilt')
   layer('bed_01')
-  if(number(current())!==10&&current().id!=='20'){
+  if(number(scene)!==10&&scene.id!=='20'){
    layer('desk');layer('table')
   }
   if(night)box(0,0,480,240,'#201d5059')
@@ -1758,8 +1914,9 @@ const collection=(()=>{
  function yardView(open=false){
   background('yard_base');background('yard_house');background('yard_door_'+(open?'open':'closed'))
  }
- function paint(t,actor){
-  const scene=current(),{id}=scene
+ function paint(t,actor,editor){
+  const scene=editor?.scene||current(),{id}=scene
+  const cabin=(...args)=>roomLayers(scene,...args)
   const cue=scene.lines.find(([a,b])=>t>=a&&t<b)
   const face=scene.faces.find(([a,b])=>t>=a&&t<b)
   const u=(a,b)=>tween(t,a,b)
@@ -1768,8 +1925,15 @@ const collection=(()=>{
   const slide=(x,y,a,b)=>x+(y-x)*u(a,b)
   const cast=[]
   function person(i,x,y,pose='idle',right=!i,lean=0,lift=0,age=t){
+   const elapsed=pose==='reach_v3'||pose==='crouch'?.46:age
+   if(editor){
+    const a=editor.resolve(i,{x:R(x),y:R(y),pose,right,elapsed,lean,alpha:ctx.globalAlpha})
+    cast[i]=a
+    actor(i,a.x,a.y,a.pose,a.right,a.elapsed,1,a.lean,lift,a.still)
+    return
+   }
    cast[i]={x:R(x),y:R(y-lift)}
-   actor(i,R(x),R(y),pose,right,pose==='reach_v3'||pose==='crouch'?.46:age,1,lean,lift)
+   actor(i,R(x),R(y),pose,right,elapsed,1,lean,lift)
   }
   const M=(x=214,y=181,...args)=>person(0,x,y,...args)
   const S=(x=266,y=181,...args)=>person(1,x,y,...args)
@@ -1817,10 +1981,16 @@ const collection=(()=>{
     const walk=u(12.1,14.25),go=u(18,19.25),pull=u(19.2,20.19)
     const sx=181+45*walk+30*go-34*pull,mx=150+42*walk+44*u(18.25,19.8)+11*u(20,21)
     M(mx,171,between(12.2,14)||between(18.25,19.1)?'walk':t>=19.1?'reach_v3':'idle',true,.18*pull)
-    fade(open,()=>S(sx,179,between(13.96,18)?'crouch':between(12.1,14)||between(18,20.2)?'walk':'hold',true))
+    // Keep her anchor available in the editor before the tent opens.
+    ctx.save()
+    ctx.globalAlpha*=open
+    if(open||editor)S(sx,179,between(13.96,18)?'crouch':between(12.1,14)||between(18,20.2)?'walk':'hold',true)
+    ctx.restore()
     const take=u(12,12.6)
-    boot(165+(sx+13-165)*take,171-15*take+13*u(13.8,14.6)-13*u(18,18.5),1.22)
-    if(t>=19.1)line(mx+7,154,sx,160,'#553431',4)
+    // Follow the offsets without rounding the original subpixel prop path.
+    const hand=editor?sx+(cast[1].x-R(sx)):sx,guard=editor?mx+(cast[0].x-R(mx)):mx
+    boot(165+(hand+13-165)*take,171+(editor?cast[1].y-194:-15)*take+13*u(13.8,14.6)-13*u(18,18.5),1.22)
+    if(t>=19.1)line(guard+7,cast[0].y-17,hand,cast[1].y-19,'#553431',4)
     break
    }
    case 'H53':{
@@ -2613,6 +2783,7 @@ const collection=(()=>{
    drawBubble(ctx,art['emote_'+kind],kind,who.x+(id==='A16-5'?34:0),who.y-50,t-a)
   }
   ctx.restore()
+  if(editor)return editor.finish(cue)
   const close=el('magnify').getAttribute('aria-pressed')==='true'
   const z=close?zoom:Math.min(1.45,zoom)
   const left=Math.max(0,Math.min(480-480/z,cx-240/z))
@@ -2624,7 +2795,7 @@ const collection=(()=>{
   }else showSpeech()
   return scene.id+' · '+scene.title
  }
- return {current,choose,setup,paint,counter,note,sound,index:()=>n,more:()=>n+1<list.length}
+ return {scene:id=>list.find(s=>s.id===id),current,choose,setup,paint,counter,note,sound,index:()=>n,more:()=>n+1<list.length}
 })()
 
 // Art studies have no plan, event, storage lease or journal. Every pose
@@ -2909,6 +3080,446 @@ function createReview(){
   }
  }
  return {frame,show(){last=performance.now();paint()}}
+}
+
+// E1 uses the existing reel's actor calls. The exported offsets are relative
+// to that performance, in original canvas pixels, never screen coordinates.
+function createEditor(){
+ const ids=['H47','N12','H06'],names=['真','桑德拉']
+ const opening={H47:4.1,N12:3.5,H06:2.87}
+ const positions=new Map()
+ const actors=['makoto','Sandra']
+ const labels={idle:'站立',walk:'走路',crouch:'蹲下',rest:'休息',hold:'持物',reach:'伸手',reach_v3:'遞物',
+  chair:'坐椅',eat:'用餐',sit_back:'背坐',stand_up:'起身',read:'閱讀',map:'看地圖',draw:'畫畫',
+  rub_hands:'搓手',hold_string:'拉線',sleep:'睡覺'}
+ const sheet=(i,pose)=>art[actors[i]+'_'+pose]
+ const original={dx:0,dy:0,flip:false,pose:null,rate:1,still:null}
+ const version='76fa4c84f31b',storageKey='island-direction.e1.'+version
+ const pack=changes=>JSON.stringify({format:'days-island-editor',schema:1,baseVersion:version,changes})
+ const sort=(a,b)=>ids.indexOf(a.scene)-ids.indexOf(b.scene)||a.time-b.time||a.actor.localeCompare(b.actor)
+ function unpack(raw){
+  const data=JSON.parse(raw)
+  if(data?.format!=='days-island-editor'||data.schema!==1||data.baseVersion!==version||
+     !Array.isArray(data.changes)||data.changes.length>5000)throw Error('版本或格式不符')
+  const seen=new Set()
+  return data.changes.map(row=>{
+   const {scene,actor,time,dx,dy,flip,pose,rate,still}=row
+   const i=actors.indexOf(actor),id=[scene,actor,time].join('/')
+   if(i<0||!ids.includes(scene)||seen.has(id)||!Number.isFinite(time)||time<0||
+      time>collection.scene(scene).length||Math.round(time*100)/100!==time||
+      !Number.isInteger(dx)||Math.abs(dx)>480||!Number.isInteger(dy)||Math.abs(dy)>240||
+      typeof flip!=='boolean'||![.5,1,2].includes(rate)||
+      (pose!==null&&(!Object.hasOwn(labels,pose)||typeof pose!=='string'||!sheet(i,pose)))||
+      (still!==null&&(!pose||!Number.isInteger(still)||still<0||still>=sheet(i,pose).width/64))||
+      (pose===null&&rate!==1))throw Error('修改點無效')
+   seen.add(id)
+   return {scene,actor,time,dx,dy,flip,pose,rate,still}
+  }).sort(sort)
+ }
+ const stage=el('stage'),studio=el('studio')
+ const press=(b,value)=>b.setAttribute('aria-pressed',String(value))
+ const limit=(v,min,max)=>Math.min(max,Math.max(min,v))
+ const notice=message=>{textAt('edNotice',message);el('edNotice').hidden=!message}
+ const button=(parent,label,handler)=>{
+  const b=document.createElement('button')
+  b.type='button';b.textContent=label;b.onclick=handler;parent.append(b)
+  return b
+ }
+ const pct=n=>n*100+'%'
+ let changes=[],saved=null,storage=null,unsaved=false,pending=0
+ const past=[],future=[]
+ function status(message,warning=false){
+  el('edSaved').classList.toggle('warn',warning)
+  textAt('edSaved',message)
+  if(warning)notice(message)
+ }
+ try{
+  storage=window.localStorage
+  saved=storage.getItem(storageKey)
+  if(saved!==null)changes=unpack(saved)
+  status(saved===null?'草稿只存於此瀏覽器':'已載入本機草稿')
+ }catch{
+  storage=null
+  status('無法讀取草稿，請先匯出備份',true)
+ }
+ function save(){
+  const raw=pack(changes)
+  const write=()=>{
+   pending--
+   try{
+    if(!storage)throw Error()
+    if(storage.getItem(storageKey)!==saved){
+     unsaved=true
+     status('另一分頁已更新，未覆蓋。請先匯出本頁修改。',true)
+     return
+    }
+    storage.setItem(storageKey,raw)
+    saved=raw
+    unsaved=false
+    status('✓ 已存至此瀏覽器')
+   }catch{
+    unsaved=true
+    status('未儲存，請複製或匯出後再離開',true)
+   }
+  }
+  pending++
+  if(navigator.locks)navigator.locks.request(storageKey,write).catch(()=>{
+   pending--;unsaved=true;status('無法儲存，請先匯出',true)
+  })
+  else write()
+ }
+ window.addEventListener('storage',e=>{
+  if(e.key===storageKey||e.key===null)status('本機草稿已變動，請先匯出本頁修改',true)
+ })
+ window.addEventListener('beforeunload',e=>{
+  if(unsaved||pending){e.preventDefault();e.returnValue=''}
+ })
+ let scene,time,selected=1,playing=false,slow=false,last=0,before=false,zoom=1,left=0,top=0
+ let drag=null,previewPatch=null,cast=[],points=[],poseOwner=null
+ const stamp=()=>Math.round(time*100)/100
+ const track=(row,i)=>row.scene===scene.id&&row.actor===actors[i]
+ const here=(row,i)=>track(row,i)&&row.time===stamp()
+ function current(i){
+  return changes.findLast(row=>track(row,i)&&row.time<=stamp())||original
+ }
+ // The standard renderer still owns the background, occlusion, props and gestures.
+ function resolve(i,base){
+  const m=before?original:previewPatch&&i===selected?previewPatch:current(i)
+  const a={...base,base,still:null}
+  a.x=limit(base.x+m.dx,20,460)
+  a.y=limit(base.y+m.dy,55,236)
+  if(m.flip)a.right=!base.right
+  if(m.pose){
+   a.pose=m.pose;a.lean=0
+   a.elapsed=Math.max(0,time-m.time)*m.rate
+   a.still=m.still
+  }
+  cast[i]=a
+  return a
+ }
+ const overlay=document.createElement('div')
+ overlay.id='edOutline'
+ const tag=document.createElement('span')
+ overlay.append(tag)
+ function center(){
+  const a=cast[selected]
+  left=limit(a.x-120,0,240)
+  top=limit(a.y-85,0,120)
+ }
+ function finish(cue){
+  textAt('edDialogue',cue?names[cue[2]]+'　'+cue[3]:before?'原版對照 · 回到編輯即可繼續修改':playing?'播放中':'在畫面中拖曳真或桑德拉')
+  const a=cast[selected]
+  ctx.canvas.style.transform=zoom===1?'':'scale(2) translate(-'+pct(left/480)+',-'+pct(top/240)+')'
+  overlay.hidden=before||playing||a.alpha<.05
+  if(!overlay.hidden){
+   const h=['chair','rest','crouch','sit_back','eat'].includes(a.pose)?42:53
+   const x=(a.x-left)*zoom,y=(a.y-top)*zoom
+   Object.assign(overlay.style,{left:pct((x-20*zoom)/480),top:pct((y-h*zoom)/240),
+    width:pct(40*zoom/480),height:pct(h*zoom/240)})
+   tag.textContent=names[selected]
+   tag.hidden=y-h*zoom<30
+  }
+ }
+ function paint(){
+  draw({study:'collection',t:time,editor:{scene,resolve,finish}})
+  el('edSeek').value=time
+  textAt('edTime',time.toFixed(2)+' / '+scene.length.toFixed(2)+' s')
+  textAt('edPlay',playing?'Ⅱ 暫停':'▶ 播放')
+  const a=cast[selected],m=before?original:current(selected)
+  textAt('edPoint',before?'原版':a.alpha<.05?'尚未出場':labels[a.pose]+' · 朝'+(a.right?'右':'左'))
+  for(const c of ['X','Y']){
+   const input=el('ed'+c)
+   if(input!==document.activeElement||playing||drag)input.value=a[c.toLowerCase()]
+  }
+  press(el('edMakoto'),selected===0);press(el('edSandra'),selected===1)
+  press(el('edFlip'),m.flip);press(el('edAuto'),!m.pose)
+  for(const b of el('edPoses').children)press(b,b.dataset.pose===m.pose)
+  el('edFrames').hidden=!m.pose
+  if(m.pose){
+   const select=el('edStill'),id=selected+m.pose
+   if(select.dataset.id!==id){
+    select.dataset.id=id
+    select.replaceChildren(new Option('自動',''))
+    for(let f=0;f<sheet(selected,m.pose).width/64;f++)select.add(new Option('第 '+(f+1)+' 格',f))
+   }
+   select.value=m.still??''
+   el('edRate').value=m.rate
+   el('edRate').disabled=m.still!==null
+  }
+  for(const [row,line] of points)line.classList.toggle('active',here(row,selected))
+ }
+ function pause(){
+  playing=false
+  time=stamp()
+ }
+ function seek(t){
+  pause();time=limit(Math.round(t*100)/100,0,scene.length)
+  paint()
+  if(zoom===2){center();paint()}
+ }
+ function listChanges(){
+  const rows=el('edRows'),marks=el('edMarks')
+  rows.replaceChildren();marks.replaceChildren()
+  points=[]
+  const local=changes.filter(m=>m.scene===scene.id)
+  textAt('edCount','本幕修改 '+local.length+'　／　全部 '+changes.length)
+  if(!local.length){
+   const p=document.createElement('p')
+   p.textContent='還沒有修改。拖曳角色或選擇動作就會記下一個修改點。'
+   rows.append(p)
+  }
+  for(const row of local){
+   const i=actors.indexOf(row.actor),line=document.createElement('div')
+   line.className='editRow'
+   const mark=document.createElement('i')
+   mark.style.left=pct(row.time/scene.length)
+   marks.append(mark)
+   button(line,row.time.toFixed(2)+' 秒',()=>{select(i);seek(row.time)})
+   const label=document.createElement('span')
+   const details=[row.dx?'X '+signed(row.dx):'',row.dy?'Y '+signed(row.dy):'',row.flip?'翻轉':'',
+    labels[row.pose],row.still!==null?'第 '+(row.still+1)+' 格':row.rate!==1?row.rate+' 倍':''].filter(Boolean)
+   label.textContent=names[i]+'　'+(details.join(' · ')||'恢復原演出')
+   line.append(label)
+   const remove=button(line,'刪除',()=>{pause();commit(changes.filter(m=>m!==row))})
+   remove.disabled=before
+   points.push([row,line])
+   rows.append(line)
+  }
+  el('edUndo').disabled=before||!past.length
+  el('edRedo').disabled=before||!future.length
+ }
+ function signed(v){return (v>0?'+':'')+v}
+ function apply(next){
+  changes=next
+  notice('');listChanges();paint();save()
+ }
+ function commit(next){
+  next.sort(sort)
+  if(next.length>5000){notice('已達 5,000 點，請先匯出並精簡修改。');paint();return}
+  if(pack(next)===pack(changes)){paint();return}
+  past.push({changes,id:scene.id,selected,time})
+  if(past.length>80)past.shift()
+  future.length=0
+  apply(next)
+ }
+ function edit(fields){
+  if(before||drag)return
+  pause()
+  const row={...current(selected),scene:scene.id,actor:actors[selected],time:stamp(),...fields}
+  commit([...changes.filter(m=>!here(m,selected)),row])
+ }
+ function move(x,y){
+  const base=cast[selected].base
+  return {dx:limit(Math.round(x),20,460)-base.x,dy:limit(Math.round(y),55,236)-base.y}
+ }
+ function historyStep(from,to){
+  if(!from.length||before||drag)return
+  pause()
+  const step=from.pop()
+  to.push({...step,changes})
+  apply(step.changes)
+  if(step.id!==scene.id)open(step.id)
+  select(step.selected)
+  seek(step.time)
+ }
+ el('edUndo').onclick=()=>historyStep(past,future)
+ el('edRedo').onclick=()=>historyStep(future,past)
+ el('edReset').onclick=()=>edit(original)
+ el('edFlip').onclick=()=>edit({flip:!current(selected).flip})
+ el('edAuto').onclick=()=>edit({pose:null,still:null,rate:1})
+ el('edRate').onchange=e=>edit({rate:Number(e.target.value)})
+ el('edStill').onchange=e=>edit({still:e.target.value===''?null:Number(e.target.value)})
+ for(const c of ['X','Y']){
+  const input=el('ed'+c)
+  input.onfocus=()=>{pause();paint()}
+  input.onchange=()=>{
+   const a=cast[selected],n=input.valueAsNumber
+   if(Number.isFinite(n))edit(c==='X'?move(n,a.y):move(a.x,n))
+   input.value=cast[selected][c.toLowerCase()]
+  }
+  input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
+ }
+ function tile(source,x,y,w,h){
+  const c=document.createElement('canvas')
+  c.width=w;c.height=h
+  c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h)
+  return c
+ }
+ function select(i){
+  pause()
+  selected=i
+  if(poseOwner!==i){
+   poseOwner=i
+   const poses=el('edPoses')
+   poses.replaceChildren()
+   for(const [pose,title] of Object.entries(labels)){
+    const sprite=sheet(i,pose)
+    if(!sprite)continue
+    const b=button(poses,title,()=>edit({pose,rate:1,still:null}))
+    b.disabled=before
+    b.dataset.pose=pose
+    b.prepend(tile(sprite,64,0,64,64))
+   }
+  }
+  paint()
+  if(zoom===2&&!drag){center();paint()}
+ }
+ function compare(value){
+  before=value
+  press(el('edBefore'),value)
+  textAt('edBefore',value?'回編輯':'看原版')
+  stage.classList.toggle('comparing',value)
+  for(const input of studio.querySelectorAll('.inspect input,.inspect button,.inspect select,#edImport'))input.disabled=value
+  listChanges();paint()
+ }
+ function open(id){
+  pause()
+  if(scene)positions.set(scene.id,{time,selected})
+  scene=collection.scene(id)
+  const pos=positions.get(id)
+  time=pos?.time??opening[id]
+  el('edSeek').max=scene.length
+  el('edReturn').href='?story=collection&scene='+id+'#cabin'
+  for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
+  const jump=el('edStops')
+  jump.replaceChildren('定格')
+  for(const t of scene.stops)button(jump,t.toFixed(2)+' 秒',()=>seek(t))
+  document.title='日子小島 · 演出編輯器 E1｜'+scene.title
+  select(pos?.selected??1);compare(false)
+ }
+ for(const [i,id] of ['edMakoto','edSandra'].entries()){
+  const b=el(id)
+  b.prepend(tile(sheet(i,'idle'),14,8,36,36))
+  b.onclick=()=>select(i)
+ }
+ el('edBefore').onclick=()=>{pause();compare(!before)}
+ el('edZoom').onclick=()=>{
+  zoom=zoom===1?2:1
+  if(zoom===2)center()
+  else left=top=0
+  textAt('edZoom',zoom===2?'全景':'放大 ×2')
+  paint()
+ }
+ el('edSeek').oninput=e=>seek(e.target.valueAsNumber)
+ el('edSlow').onclick=e=>{slow=!slow;press(e.currentTarget,slow)}
+ el('edStart').onclick=()=>seek(0)
+ el('edPlay').onclick=()=>{
+  if(playing)pause()
+  else{
+   if(time>=scene.length)time=0
+   playing=true;last=performance.now()
+  }
+  paint()
+ }
+ stage.tabIndex=0
+ stage.setAttribute('aria-label','角色舞台，可拖曳人物或按方向鍵')
+ stage.onpointerdown=e=>{
+  if(before||drag||!e.isPrimary||e.button!==0)return
+  stage.focus({preventScroll:true})
+  pause();paint()
+  const rect=ctx.canvas.getBoundingClientRect(),scale=480/rect.width
+  const x=(e.clientX-rect.left)*scale,y=(e.clientY-rect.top)*scale
+  const options=[selected,1-selected].filter(i=>{
+   const a=cast[i]
+   return a.alpha>.05&&Math.abs(a.x-x)<=24&&y>=a.y-55&&y<=a.y+6
+  })
+  if(!options.length)return
+  const dist=i=>Math.hypot(cast[i].x-x,cast[i].y-23-y)
+  const i=options.sort((a,b)=>dist(a)-dist(b))[0]
+  drag={pid:e.pointerId,x:e.clientX,y:e.clientY,a:cast[i],scale}
+  stage.setPointerCapture(e.pointerId)
+  select(i)
+ }
+ stage.onpointermove=e=>{
+  if(drag?.pid!==e.pointerId)return
+  const {x,y,a,scale}=drag
+  const dx=Math.round((e.clientX-x)*scale),dy=Math.round((e.clientY-y)*scale)
+  previewPatch=dx||dy?{...current(selected),...move(a.x+dx,a.y+dy),time:stamp()}:null
+  paint()
+ }
+ function endDrag(e){
+  if(drag?.pid!==e.pointerId)return
+  const patch=previewPatch
+  drag=previewPatch=null
+  if(patch&&e.type==='pointerup')edit(patch)
+  else paint()
+ }
+ stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=endDrag
+ document.addEventListener('keydown',e=>{
+  if(before||drag||e.target.matches('select,input,textarea')||e.altKey)return
+  if(e.metaKey||e.ctrlKey){
+   const key=e.key.toLowerCase()
+   if(key==='z'||key==='y'){
+    e.preventDefault()
+    el(key==='y'||e.shiftKey?'edRedo':'edUndo').click()
+   }
+   return
+  }
+  if(e.key===' '&&!e.target.matches('button,a')){
+   e.preventDefault();el('edPlay').click();return
+  }
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!d)return
+  e.preventDefault()
+  const a=cast[selected],step=e.shiftKey?5:1
+  edit(move(a.x+step*d[0],a.y+step*d[1]))
+ })
+ el('edCopy').onclick=async()=>{
+  const raw=pack(changes)
+  try{
+   await navigator.clipboard.writeText(raw)
+   notice('已複製 '+changes.length+' 個修改點。貼到對話中就能交回。')
+  }catch{window.prompt('請複製以下修改資料，或使用匯出 JSON。',raw)}
+ }
+ el('edDownload').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([pack(changes)],{type:'application/json'}))
+  a.download='island-E1-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+ el('edImport').onclick=()=>el('edFile').click()
+ el('edFile').onchange=async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if(!file)return
+  pause();paint()
+  try{
+   if(file.size>1500000)throw Error()
+   const next=unpack(await file.text())
+   if(changes.length&&!confirm('匯入 '+next.length+' 個修改點會替換三幕草稿。要繼續嗎？'))return
+   commit(next)
+   const first=next[0]
+   if(first){open(first.scene);select(actors.indexOf(first.actor));seek(first.time)}
+   notice('已載入 '+next.length+' 個修改點。')
+  }catch{notice('無法匯入，請使用相同版本的 E1 修改檔。原草稿已保留。')}
+ }
+ for(const id of ids){
+  const s=collection.scene(id)
+  draw({study:'collection',t:opening[id],editor:{scene:s,resolve:(_,a)=>a,finish(){}}})
+  const b=button(el('edScenes'),'',()=>open(id))
+  b.dataset.scene=id
+  const title=document.createElement('span'),detail=document.createElement('small')
+  title.textContent=s.title
+  detail.textContent=id+' · '+s.length.toFixed(1)+' 秒'
+  title.append(detail)
+  b.append(tile(ctx.canvas,0,0,480,240),title)
+ }
+ const requested=new URLSearchParams(location.search).get('scene')
+ open(ids.includes(requested)?requested:ids[0])
+ document.querySelector('main').hidden=true
+ document.body.classList.add('directing')
+ studio.hidden=false
+ el('edScreen').append(stage)
+ stage.append(overlay)
+ document.addEventListener('visibilitychange',()=>{last=performance.now()})
+ return {show:paint,frame(now){
+  if(!playing||document.hidden||now-last<32)return
+  time=Math.min(scene.length,time+Math.min(.12,(now-last)/1000)*(slow?.5:1))
+  last=now
+  if(time>=scene.length)pause()
+  paint()
+ }}
 }
 
 // D50: only a completed, independently drawn opening can be remembered.
@@ -3866,7 +4477,7 @@ function draw(state=p){
  function environment(){
   if(!preview && sky)drawClimate(ctx,sky,airTime)
  }
-  function actor(index,x,y,pose,right,elapsed=t,rate=1,lean=0,lift=0){
+  function actor(index,x,y,pose,right,elapsed=t,rate=1,lean=0,lift=0,stillFrame=null){
   const prefix=index?'Sandra_':'makoto_'
   // Keep the map visible while borrowing Sandra's reaching arm.
   const wipe=pose==='wipe'
@@ -3875,7 +4486,7 @@ function draw(state=p){
   const count=sprite.width/64
   // New three-frame sheets follow the 220 ms reference GIFs.
   const fps={walk:7,idle:3,rest:1}[pose]
-  const frame=pose==='step'?3:fps?Math.floor(elapsed*fps*rate+index)%count:Math.floor(elapsed/.22)%count
+  const frame=stillFrame!==null?stillFrame:pose==='step'?3:fps?Math.floor(elapsed*fps*rate+index)%count:Math.floor(elapsed/.22)%count
   ctx.save()
   ctx.translate(Math.round(x),y)
   ctx.fillStyle='#2e203f55'
@@ -4103,7 +4714,7 @@ function draw(state=p){
   return t<packed?'整理隨身行囊':'兩人準備踏上歸途'
   }
  }
- if(state.study==='collection')return collection.paint(t,actor)
+ if(state.study==='collection')return collection.paint(t,actor,state.editor)
  if(state.study==='shorePair')return shorePair.paint(t,actor)
  if(state.study==='windLine')return windLine.paint(t,actor,drawPath)
  if(state.study==='seaPair')return seaPair.paint(t,actor)
@@ -4246,7 +4857,7 @@ async function switchMode(id,updateAddress=true){
  el('speed').value='1'
  if(cabin){
   textAt('modeLabel','美術試看 · 循環播放，不讀寫手帳或進度')
-  review??=createReview()
+  review??=editing?createEditor():createReview()
   review.show()
   return
  }
