@@ -309,6 +309,25 @@ body.directing{background:#f4f1e7;color:#263e36}
 #studio .editRow span{overflow-wrap:anywhere;min-width:0}
 #studio .editRow{flex-wrap:wrap}
 #studio #edTip{color:#62583c}
+#edRoute{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#edPlayhead{z-index:1}
+#studio .motionLegend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;
+ padding:0 16px 6px;font-size:12px;color:var(--muted)}
+#studio :is(#edTrace,#edWalk){width:16px;min-height:0;height:16px;margin:0 2px;accent-color:var(--pine)}
+#studio .motionFields{margin-top:9px}
+#studio .motionFields select{flex:1}
+#studio #edMotionTip{padding:8px 10px;background:#eef3e9;color:#23584a;border-radius:6px;margin:8px 0 14px}
+#studio .keyRail{height:22px;background:linear-gradient(transparent 48%,#d3d5c5 48% 54%,transparent 54%);position:relative}
+#studio .motionKey{position:absolute;z-index:2;top:0;min-height:22px;height:22px;width:22px;transform:translateX(-50%);
+ padding:0;background:transparent;color:#286556;border:none;line-height:22px;font-size:14px;touch-action:none;cursor:ew-resize}
+#studio .locationKey{color:#ae521b;font-size:18px}
+#studio .motionKey.grabbing,#studio .motionKey:hover:enabled{color:#8d3d0f;background:#ffe4a7;z-index:3}
+#studio .motionKey[data-label]::before{content:attr(data-label);position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+ white-space:nowrap;padding:2px 6px;color:white;background:#245343;border-radius:5px;font-size:12px;pointer-events:none}
+@media(max-width:760px){
+ #studio .motionLegend{padding:0 9px 6px}
+ #studio .motionKey,#studio .keyRail{height:28px;line-height:28px}
+}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -355,7 +374,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 <button id="priorScene">上一幕</button><button id="nextScene">下一幕</button>
 <button id="cueMode" aria-pressed="false">逐句</button>
 <button id="foley" aria-pressed="false">音效</button>
-<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2</a>
+<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.1</a>
 <button id="linkScene">複製本幕連結</button>
 </div>
 </div>
@@ -424,13 +443,14 @@ body.directing{background:#f4f1e7;color:#263e36}
 </main><div id="studio" hidden>
  <div class="mast">
   <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#c77039" d="M28 1h6v12h-6z"/><path fill="#286153" d="M16 0h4v4h5v4h5v4h4v4h2v3h-5v13H5V19H0v-3h2v-4h4V8h5V4h5z"/><path fill="#ffdc90" d="M10 18h6v6h-6zm10 0h7v14h-7z"/></svg>
-   <strong>日子小島</strong><span>演出編輯器</span><b>E2</b>
+   <strong>日子小島</strong><span>演出編輯器</span><b>E2.1</b>
   </div>
   <div class="actions">
    <button id="edImport">匯入</button><input type="file" id="edFile" accept=".json" hidden>
    <button id="edDownload">匯出 JSON</button><button class="accent" id="edCopy">複製修改資料</button>
   </div>
  </div>
+ <svg id="edRoute" aria-hidden="true" viewBox="0 0 480 240"></svg>
  <div id="edNotice" role="status" hidden></div>
  <div id="edScenes" aria-label="選擇試演"></div>
  <div class="chooser">
@@ -455,6 +475,10 @@ body.directing{background:#f4f1e7;color:#263e36}
    <div class="rail"><input type="range" id="edSeek" aria-label="演出時間" step="0.01" min="0"><div id="edMarks"></div></div>
    <div id="edTimeline">
     <div id="edLanes"></div><div id="edPlayhead"></div>
+   </div>
+   <div class="motionLegend">
+    <span>拖曳 ◆ 位置或 ● 動作可改時間</span>
+    <label><input id="edTrace" type="checkbox" checked>顯示軌跡</label>
    </div>
    <div class="precision">
     <button id="edPrevFrame" aria-label="上一格">◀ 上一格</button>
@@ -515,19 +539,20 @@ body.directing{background:#f4f1e7;color:#263e36}
     <label>Y<input id="edY" type="number" step="1" min="55" max="236" aria-label="角色 Y 座標"></label>
     <button id="edFlip" aria-pressed="false">⇄ 翻轉</button>
    </div>
-   <div class="tools">
-    <select id="edTween" aria-label="走位方式"><option value="">跟隨原走位</option><option value="fixed">固定位置</option><option value="linear">直線移至此點</option><option value="smooth">平滑移至此點</option></select>
+   <div class="line"><strong>移至此點</strong><label><input id="edWalk" type="checkbox" checked>自動走路與轉向</label></div>
+   <div class="tools motionFields">
+    <select id="edTween" aria-label="走位方式"><option value="smooth">平滑</option><option value="linear">等速</option><option value="in">緩入</option><option value="out">緩出</option><option value="fixed">瞬移</option><option value="">跟隨原走位</option></select>
     <button id="edKey">記錄位置</button>
    </div>
-   <p>先固定起點，再到另一格選「平滑移至此點」並拖曳角色。</p>
+   <p id="edMotionTip"></p>
    <div class="line"><strong id="edSwitch">切換動作</strong><button id="edAuto">跟隨原演出</button></div>
-   <p class="switchTip">先定位秒數或影格，再點選動作。選「跟隨原演出」可結束指定動作。</p>
+   <p class="switchTip">手選動作優先。按「跟隨原演出」解除指定，讓角色自動走路。</p>
    <div id="edPoses"></div>
    <div id="edFrames" hidden>
     <label>播放<select id="edRate"><option value="0.5">半速</option><option value="1">原速</option><option value="2">兩倍</option></select></label>
     <label>圖格<select id="edStill"></select></label>
    </div>
-   <p>拖曳人物或用方向鍵微調，按住 Shift 每次移動 5 像素。修改從當前時間生效，沿用原本走位，直到該角色的下一個修改點。</p>
+   <p>拖曳人物或用方向鍵微調，按住 Shift 每次移動 5 像素。選取終點的 ◆ 可重設這段的走位方式。</p>
    <button id="edReset">從此刻恢復原演出</button>
   </section>
  </div>
@@ -3284,7 +3309,7 @@ function editorClock(scene,rows){
  return {waits,length,at,output,elapsed}
 }
 
-// E2 uses the existing reel's actor calls. The exported offsets are relative
+// E2.1 uses the existing reel's actor calls. The exported offsets are relative
 // to that performance, in original canvas pixels, never screen coordinates.
 function createEditor(){
  const catalog=directionCatalog()
@@ -3299,25 +3324,26 @@ function createEditor(){
  const sheet=(i,pose)=>art[actors[i]+'_'+pose]
  const original={dx:0,dy:0,flip:false,pose:null,rate:1,still:null}
  const version='76fa4c84f31b',oldKey='island-direction.e1.'+version
- const storageKey='island-direction.e2.'+version
- const pack=changes=>JSON.stringify({format:'days-island-editor',schema:2,baseVersion:version,changes})
+ const e2Key='island-direction.e2.'+version
+ const storageKey='island-direction.e2.1.'+version
+ const pack=changes=>JSON.stringify({format:'days-island-editor',schema:3,baseVersion:version,changes})
  const sort=(a,b)=>ids.indexOf(a.scene)-ids.indexOf(b.scene)||a.time-b.time||
   Number(isWait(b))-Number(isWait(a))||(a.actor||'').localeCompare(b.actor||'')
  const seconds=t=>Number.isFinite(t)&&t>=0&&edRound(t)===t
  function unpack(raw){
   const data=JSON.parse(raw)
-  if(data?.format!=='days-island-editor'||![1,2].includes(data.schema)||data.baseVersion!==version||
+  if(data?.format!=='days-island-editor'||![1,2,3].includes(data.schema)||data.baseVersion!==version||
      !Array.isArray(data.changes)||data.changes.length>5000)throw Error('版本或格式不符')
   const seen=new Set()
   const rows=data.changes.map(row=>{
    const {scene,actor,time,dx,dy,flip,pose,rate,still,kind,duration}=row
    const i=actors.indexOf(actor),id=[scene,actor,time].join('/')
    if(!ids.includes(scene)||!seconds(time))throw Error('幕號或時間無效')
-   if(data.schema===2&&isWait(row)){
+   if(data.schema>=2&&isWait(row)){
     if((actor!=='both'&&i<0)||!seconds(duration)||duration<.03||duration>60)throw Error('待機設定無效')
     return {kind,scene,actor,time,duration}
    }
-   if(data.schema===2&&kind)return parseLayer(row,seen)
+   if(data.schema>=2&&kind)return parseLayer(row,seen)
    if(kind!==undefined||i<0||seen.has(id)||
       !Number.isInteger(dx)||Math.abs(dx)>480||!Number.isInteger(dy)||Math.abs(dy)>240||
       typeof flip!=='boolean'||![.5,1,2].includes(rate)||
@@ -3327,13 +3353,17 @@ function createEditor(){
    seen.add(id)
    const change={scene,actor,time,dx,dy,flip,pose,rate,still}
    if(row.carry===true){
-    if(data.schema!==2||row.to)throw Error()
+    if(data.schema<2||row.to)throw Error()
     change.carry=true
    }
    if(row.to){
     const {x,y,mode}=row.to
-    if(data.schema!==2||!integer(x,20,460)||!integer(y,55,236)||!['fixed','linear','smooth'].includes(mode))throw Error()
+    if(data.schema<2||!integer(x,20,460)||!integer(y,55,236)||typeof mode!=='string'||!Object.hasOwn(curves,mode)||(data.schema<3&&['in','out'].includes(mode)))throw Error()
     change.to={x,y,mode}
+    if(row.to.walk!==undefined){
+     if(data.schema<3||typeof row.to.walk!=='boolean')throw Error()
+     change.to.walk=row.to.walk
+    }
    }
    return change
   }).sort(sort)
@@ -3566,10 +3596,180 @@ function createEditor(){
   seek(row.time)
  }
 
+  // A destination stores how to arrive. Legacy destinations without 'walk'
+ // retain E2's original pose, direction and absolute positioning semantics.
+ const curves={
+  fixed:['瞬移',()=>0],linear:['等速',k=>k],in:['緩入',k=>k*k],
+  out:['緩出',k=>1-(1-k)*(1-k)],smooth:['平滑',k=>k*k*(3-2*k)]
+ }
+ const motionRows=()=>drag?.trial||changes
+ const pins=i=>motionRows().filter(r=>track(r,i)&&!r.carry)
+ const connected=(a,b)=>a?.to&&b?.to&&b.to.mode!=='fixed'
+ function routePose(a,m,i){
+  if(m===original)return
+  const path=pins(i),index=path.findLastIndex(r=>r.time<=stamp())
+  const start=path[index],end=path[index+1],prev=path[index-1]
+  const movingPreview=previewPatch&&i===selected
+  const origin=movingPreview?m:start
+  if(!origin?.to)return
+  const p=origin.to
+  a.x=p.x;a.y=p.y
+  if(movingPreview)return
+  const now=clock.at(stamp()).source,from=clock.at(start.time).source
+  const span=connected(start,end)?clock.at(end.time).source-from:0
+  const dx=span?end.to.x-p.x:0,dy=span?end.to.y-p.y:0
+  const moving=span>0&&(dx!==0||dy!==0)
+  if(moving){
+   const fraction=limit((now-from)/span,0,1)
+   const progress=curves[end.to.mode][1](fraction)
+   a.x=Math.round(p.x+dx*progress);a.y=Math.round(p.y+dy*progress)
+   if(end.to.walk){
+    if(dx)a.right=dx>0
+    if(!m.pose){
+     a.pose='walk';a.replaced=true;a.lean=0;a.still=null
+     // One walking frame every four canvas pixels. Holds freeze distance
+     // but may continue cycling this actor in place.
+     a.elapsed=Math.hypot(dx,dy)*progress/28+
+      edRound(clock.elapsed(actors[i],start.time,stamp())-(now-from))
+    }
+    return
+   }
+  }
+  if(!moving&&p.walk&&connected(prev,start)){
+   if(p.x!==prev.to.x)a.right=p.x>prev.to.x
+   if(!m.pose){
+    a.pose='idle';a.replaced=true;a.lean=0;a.still=null
+    a.elapsed=clock.elapsed(actors[i],start.time,stamp())
+   }
+  }
+ }
+ const route=el('edRoute')
+ function svgNode(tag,attrs){
+  const node=document.createElementNS(route.namespaceURI,tag)
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value)
+  route.append(node)
+ }
+ let routeState=null
+ function showRoute(){
+  const hide=before||playing||!el('edTrace').checked
+  route.style.display=hide?'none':'block'
+  if(hide)return
+  route.setAttribute('viewBox',[left,top,480/zoom,240/zoom].join(' '))
+  if(routeState?.rows===motionRows()&&routeState.id===scene.id&&routeState.i===selected&&!previewPatch&&!routeState.preview)return
+  routeState={rows:motionRows(),i:selected,id:scene.id,preview:!!previewPatch}
+  route.replaceChildren()
+  let path=pins(selected)
+  if(previewPatch)path=path.filter(r=>r.time!==stamp()).concat(previewPatch).sort(sort)
+  path.forEach((r,n)=>{
+   const prev=path[n-1]
+   if(!connected(prev,r))return
+   const coords={x1:prev.to.x,y1:prev.to.y,x2:r.to.x,y2:r.to.y}
+   svgNode('line',{...coords,stroke:'#143c37','stroke-width':2.5})
+   svgNode('line',{...coords,stroke:'#ffd980','stroke-width':1.5,'stroke-dasharray':'4 2'})
+  })
+  for(const r of path)if(r.to)svgNode('circle',{cx:r.to.x,cy:r.to.y,r:3.5,fill:'#fff6d9',stroke:'#145241','stroke-width':1.5})
+ }
+ let lastKey,newMode='smooth',newWalk=true
+ function motionPanel(){
+  showRoute()
+  const path=pins(selected),currentIndex=path.findLastIndex(r=>r.time<=stamp())
+  const prev=path[currentIndex],next=path[currentIndex+1]
+  const key=prev?.time===stamp()&&prev.to?prev:null
+  if(key!==lastKey&&!drag){
+   el('edTween').value=key?key.to.mode:newMode
+   el('edWalk').checked=key?!!key.to.walk:newWalk
+   lastKey=key
+  }
+  const fmt=r=>r.time.toFixed(2)+' 秒'
+  const start=key&&connected(path[currentIndex-1],key)?path[currentIndex-1]:prev
+  const end=start===prev?next:key
+  let tip='在不同時間拖曳兩次。也可以先按「記錄位置」作為起點。'
+  if(key&&key.to.walk===undefined)tip='舊版位置點，勾選自動走路可套用新動作。'
+  else if(prev?.to)tip='已定位於 '+fmt(prev)+'，移到另一秒再拖曳角色。'
+  if(connected(start,end)){
+   const span=edRound(clock.at(end.time).source-clock.at(start.time).source)
+   tip=span?fmt(start)+' → '+fmt(end)+' · '+curves[end.to.mode][0]+'，移動 '+span+' 秒':'兩點之間只有待機，請把終點移到待機之後。'
+  }else if(prev?.to&&next?.to)tip=fmt(next)+' 瞬移到下一點。'
+  if(drag?.trial)tip='移至 '+stamp().toFixed(2)+' 秒，放開套用，Esc 取消。'
+  textAt('edMotionTip',tip)
+ }
+ function setArrival(){
+  if(before||drag)return
+  const row=current(selected)
+  if(!here(row,selected)||!row.to){
+   newMode=el('edTween').value;newWalk=el('edWalk').checked
+   return
+  }
+  const a=cast[selected]
+  edit(move(a.x,a.y))
+ }
+ el('edTween').onchange=setArrival
+ el('edWalk').onchange=setArrival
+ el('edTrace').onchange=showRoute
+
+ // Pointer moves only update a preview. A drop is one undoable transaction.
+ function moveKey(row,t){
+  if(before||t===row.time)return false
+  const i=actors.indexOf(row.actor)
+  const other=changes.find(r=>track(r,i)&&r.time===t)
+  if(other&&!confirm('此刻已有同一角色的修改，要取代嗎？'))return false
+  commit([...changes.filter(r=>r!==row&&r!==other),{...row,time:t}])
+  return true
+ }
+ function keyRail(lanes,rows,i){
+  if(!rows.length)return
+  const rail=document.createElement('div')
+  rail.className='keyRail'
+  lanes.append(rail)
+  for(const row of rows){
+   const b=button(rail,row.to?'◆':'●',e=>{
+    if(!e.detail&&!drag){select(i);seek(row.time)}
+   })
+   b.dataset.actor=row.actor;b.dataset.at=row.time
+   b.className='motionKey'+(row.to?' locationKey':'')
+   b.style.left=pct(row.time/clock.length)
+   b.title=names[i]+' '+row.time.toFixed(2)+' 秒 · '+(row.to?curves[row.to.mode][0]:'動作')+'，左右拖曳改時間'
+   b.setAttribute('aria-label',b.title)
+   b.disabled=before
+   b.onpointerdown=e=>{
+    if(before||drag||!e.isPrimary||e.button!==0)return
+    e.preventDefault()
+    select(i);seek(row.time)
+    drag={key:row,pid:e.pointerId,x:e.clientX,w:rail.getBoundingClientRect().width,button:b}
+    b.setPointerCapture(e.pointerId)
+    b.classList.add('grabbing')
+   }
+   b.onpointermove=e=>{
+    if(drag?.key!==row||e.pointerId!==drag.pid)return
+    const delta=e.clientX-drag.x
+    if(!drag.trial&&Math.abs(delta)<3)return
+    const t=limit(edRound(row.time+clock.length*delta/drag.w),0,clock.length)
+    drag.trial=changes.filter(r=>r!==row&&!(track(r,i)&&r.time===t)).concat({...row,time:t}).sort(sort)
+    b.style.left=pct(t/clock.length)
+    b.dataset.label=t.toFixed(2)+' s'
+    seek(t)
+   }
+   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+    if(drag?.key!==row||e.pointerId!==drag.pid)return
+    finishKey(e.type==='pointerup')
+   }
+  }
+ }
+ function finishKey(drop){
+  const {key,button,trial}=drag,t=stamp()
+  drag=null
+  button.classList.remove('grabbing')
+  delete button.dataset.label
+  button.style.left=pct(key.time/clock.length)
+  time=key.time
+  if(drop&&trial&&moveKey(key,t))seek(t)
+  else seek(key.time)
+ }
+
  try{
   storage=window.localStorage
   saved=storage.getItem(storageKey)
-  const raw=saved??storage.getItem(oldKey)
+  const raw=saved??storage.getItem(e2Key)??storage.getItem(oldKey)
   if(raw!==null)changes=unpack(raw)
   status(raw===null?'草稿只存於此瀏覽器':'已載入本機草稿')
  }catch{
@@ -3638,7 +3838,7 @@ function createEditor(){
  const track=(row,i)=>!row.kind&&row.scene===scene.id&&row.actor===actors[i]
  const here=(row,i)=>track(row,i)&&row.time===stamp()
  function current(i){
-  return changes.findLast(row=>track(row,i)&&row.time<=stamp())||original
+  return motionRows().findLast(row=>track(row,i)&&row.time<=stamp())||original
  }
  function retime(){
   const length=clock?.length
@@ -3736,11 +3936,20 @@ function createEditor(){
   }
   for(const i of [0,1]){
    const div=lane(),rows=local.filter(r=>track(r,i))
+   keyRail(lanes,rows.slice(),i)
    if(rows[0]?.time!==0)rows.unshift({time:0,pose:null})
+   const path=rows.filter(r=>!r.carry)
+   let k=-1
    rows.forEach((m,j)=>{
-    const label=names[i]+' · '+(labels[m.pose]||'原演出')
+    if(!m.carry)k++
+    const [start,end]=[path[k],path[k+1]]
+    let action='原演出'
+    if(connected(start,end)&&end.to.walk&&(start.to.x!==end.to.x||start.to.y!==end.to.y))
+     action='走路 · '+curves[end.to.mode][0]
+    else if(connected(path[k-1],start)&&start.to.walk)action='待機'
+    const label=names[i]+' · '+(labels[m.pose]||action)
     segment(div,label,m.time,rows[j+1]?.time??clock.length,
-     ()=>{select(i);seek(m.time)},m.pose?'':'auto')
+     ()=>{select(i);seek(m.time)},m.pose||action!=='原演出'?'':'auto')
    })
   }
   for(const kind of ['line','face','prop']){
@@ -3765,19 +3974,8 @@ function createEditor(){
   const a={...base,base,still:base.still??null,replaced:!!m.pose}
   if(m.dx)a.x=limit(Math.round(base.x)+m.dx,20,460)
   if(m.dy)a.y=limit(Math.round(base.y)+m.dy,55,236)
-  const from=m.carry?changes.findLast(r=>track(r,i)&&r.time<m.time&&!r.carry):m
-  if(from?.to){
-   a.x=from.to.x;a.y=from.to.y
-   const target=changes.find(r=>track(r,i)&&r.time>stamp()&&!r.carry)
-   if(target?.to&&target.to.mode!=='fixed'&&!previewPatch){
-    const age=t=>clock.at(t).source-clock.at(from.time).source
-    const total=age(target.time)
-    const k=total>0?age(stamp())/total:0
-    const u=target.to.mode==='linear'?k:k*k*(3-2*k)
-    for(const axis of ['x','y'])a[axis]=Math.round(a[axis]+(target.to[axis]-a[axis])*u)
-   }
-  }
-  if(m.flip)a.right=!base.right
+  routePose(a,m,i)
+  if(m.flip)a.right=!a.right
   if(m.pose){
    a.pose=m.pose;a.lean=0
    a.elapsed=clock.elapsed(actors[i],m.time,stamp())*m.rate
@@ -3785,7 +3983,7 @@ function createEditor(){
   }
   if(!before&&held&&(held.actor===actors[i]||held.actor==='both')){
    const age=edRound(stamp()-Math.max(held.time,m.time||0))
-   if(!m.pose)a.elapsed+=age
+   if(!a.replaced)a.elapsed+=age
    if(a.still!==null&&sheet(i,a.pose)){
     const fps={idle:3,walk:7,rest:1,sleep:1/.95}[a.pose]||1/.22
     a.still=(a.still+Math.floor(age*fps*m.rate))%(sheet(i,a.pose).width/64)
@@ -3891,6 +4089,7 @@ function createEditor(){
  }
  function paint(){
   render()
+  motionPanel()
   el('edSeek').value=time
   textAt('edTime',time.toFixed(2)+' / '+clock.length.toFixed(2)+' s')
   textAt('edPlay',playing?'Ⅱ 暫停':'▶ 播放')
@@ -3946,7 +4145,7 @@ function createEditor(){
    marks.append(mark)
    button(line,row.time.toFixed(2)+' 秒',()=>{if(i>=0)select(i);seek(row.time);if(row.end)loadCue(row)})
    const label=document.createElement('span')
-   const details=[row.dx?'X '+signed(row.dx):'',row.dy?'Y '+signed(row.dy):'',row.flip?'翻轉':'',
+   const details=[row.to?curves[row.to.mode][0]:'',row.dx?'X '+signed(row.dx):'',row.dy?'Y '+signed(row.dy):'',row.flip?'翻轉':'',
     labels[row.pose],row.still!==null?'第 '+(row.still+1)+' 格':row.rate!==1?row.rate+' 倍':''].filter(Boolean)
    if(row.kind){
     line.classList.add(row.kind)
@@ -3956,11 +4155,7 @@ function createEditor(){
    if(!row.kind){
     const movePoint=button(line,'移到此刻',()=>{
      pause()
-     const t=stamp()
-     if(t===row.time)return
-     const target=changes.find(m=>here(m,i))
-     if(target&&!confirm('此刻已有同一角色的修改，要取代嗎？'))return
-     commit([...changes.filter(m=>m!==row&&m!==target),{...row,time:t}])
+     moveKey(row,stamp())
     })
     movePoint.disabled=before
    }
@@ -4002,7 +4197,7 @@ function createEditor(){
   const base=cast[selected].base
   x=limit(Math.round(x),20,460);y=limit(Math.round(y),55,236)
   const mode=el('edTween').value
-  if(mode)return {to:{x,y,mode},dx:0,dy:0}
+  if(mode)return {to:{x,y,mode,walk:el('edWalk').checked},dx:0,dy:0}
   return {dx:Math.round(x-base.x),dy:Math.round(y-base.y),to:undefined}
  }
  function historyStep(from,to){
@@ -4070,14 +4265,14 @@ function createEditor(){
   if(scene)positions.set(scene.id,{time,selected})
   scene=catalog.get(id)
   if(![...el('edScene').options].some(o=>o.value===id))el('edSearch').value=''
-  el('edTween').value=''
+  newMode='smooth';newWalk=true;lastKey=undefined
   activeCue=null;stopAt=0;cues=[]
   const pos=positions.get(id)
   time=pos?.time??opening[id]??scene.stops[0]??0
   retime()
   el('edReturn').href='?story=collection&scene='+id+'#cabin'
   for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
-  document.title='日子小島 · 演出編輯器 E2｜'+scene.title
+  document.title='日子小島 · 演出編輯器 E2.1｜'+scene.title
   select(pos?.selected??1);compare(false)
   if(location.protocol!=='file:')history.replaceState(null,'','?story=editor&scene='+encodeURIComponent(id)+'#cabin')
  }
@@ -4127,7 +4322,7 @@ function createEditor(){
   select(i)
  }
  stage.onpointermove=e=>{
-  if(drag?.pid!==e.pointerId)return
+  if(drag?.key||drag?.pid!==e.pointerId)return
   if(drag.prop)return moveProp(e)
   const {x,y,a,scale}=drag
   const dx=Math.round((e.clientX-x)*scale),dy=Math.round((e.clientY-y)*scale)
@@ -4135,7 +4330,7 @@ function createEditor(){
   paint()
  }
  function endDrag(e){
-  if(drag?.pid!==e.pointerId)return
+  if(drag?.key||drag?.pid!==e.pointerId)return
   if(drag.prop)return dropProp(e)
   const patch=previewPatch
   drag=previewPatch=null
@@ -4144,6 +4339,7 @@ function createEditor(){
  }
  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=endDrag
  document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&drag?.key){finishKey(false);return}
   if(before||drag||e.target.matches('select,input,textarea')||e.altKey)return
   if(e.metaKey||e.ctrlKey){
    const key=e.key.toLowerCase()
@@ -4175,7 +4371,7 @@ function createEditor(){
  el('edDownload').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([pack(changes)],{type:'application/json'}))
-  a.download='island-E2-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
+  a.download='island-E2.1-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
@@ -4193,7 +4389,7 @@ function createEditor(){
    const first=next[0]
    if(first){open(first.scene);select(Math.max(0,actors.indexOf(first.actor)));seek(first.time)}
    notice('已載入 '+next.length+' 個修改點。')
-  }catch{notice('無法匯入，請使用同一基準的 E1 或 E2 修改檔。原草稿已保留。')}
+  }catch{notice('無法匯入，請使用同一基準的 E1、E2 或 E2.1 修改檔。原草稿已保留。')}
  }
  for(const id of pinned){
   const s=catalog.get(id)
@@ -4212,7 +4408,7 @@ function createEditor(){
  document.body.classList.add('directing')
  studio.hidden=false
  el('edScreen').append(stage)
- stage.append(overlay)
+ stage.append(route,overlay)
  document.addEventListener('visibilitychange',()=>{last=performance.now()})
  return {show:paint,frame(now){
   if(!playing||document.hidden||now-last<32)return
