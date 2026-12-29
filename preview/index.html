@@ -328,6 +328,19 @@ body.directing{background:#f4f1e7;color:#263e36}
  #studio .motionLegend{padding:0 9px 6px}
  #studio .motionKey,#studio .keyRail{height:28px;line-height:28px}
 }
+#edInk{margin:0;padding:8px 16px;background:#f8f6ed;border:0;border-bottom:1px solid var(--edge)}
+#edInk summary{color:var(--pine);cursor:pointer;font-weight:bold;font-size:14px}
+#edInkCount{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+#edInk p{font-size:13px;color:var(--muted);margin:7px 0}
+#edInkFields{padding:0;margin:0;border:none;min-width:0}
+#edInkFields .tools{margin:6px 0}
+#studio #edStroke{flex:auto;max-width:100%}
+#studio #edInkFields label{flex:1;min-width:min(100%,205px);white-space:nowrap}
+#studio #edInkFields input{flex:1;width:95px;min-width:50px;min-height:26px;margin:0;padding:0;accent-color:var(--pine)}
+#edInk output{width:44px;font-variant-numeric:tabular-nums}
+#studio #stage.picking{cursor:crosshair}
+#studio .lane button.ink{background:#ffe1cd;border-left-color:#bb7146;color:#803716}
+@media(max-width:760px){#edInk{padding:8px}}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -374,7 +387,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 <button id="priorScene">上一幕</button><button id="nextScene">下一幕</button>
 <button id="cueMode" aria-pressed="false">逐句</button>
 <button id="foley" aria-pressed="false">音效</button>
-<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.1</a>
+<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.2</a>
 <button id="linkScene">複製本幕連結</button>
 </div>
 </div>
@@ -443,7 +456,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 </main><div id="studio" hidden>
  <div class="mast">
   <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#c77039" d="M28 1h6v12h-6z"/><path fill="#286153" d="M16 0h4v4h5v4h5v4h4v4h2v3h-5v13H5V19H0v-3h2v-4h4V8h5V4h5z"/><path fill="#ffdc90" d="M10 18h6v6h-6zm10 0h7v14h-7z"/></svg>
-   <strong>日子小島</strong><span>演出編輯器</span><b>E2.1</b>
+   <strong>日子小島</strong><span>演出編輯器</span><b>E2.2</b>
   </div>
   <div class="actions">
    <button id="edImport">匯入</button><input type="file" id="edFile" accept=".json" hidden>
@@ -467,6 +480,22 @@ body.directing{background:#f4f1e7;color:#263e36}
    </div>
    <div id="edScreen"></div>
    <div id="edDialogue"></div>
+   <details id="edInk">
+    <summary>線條調整 <span id="edInkCount"></span></summary>
+    <p id="edInkTip">暫停後點畫面上的線，或從清單選擇。同類重複筆畫會一起調整。</p>
+    <fieldset id="edInkFields">
+     <div class="tools">
+      <select id="edStroke" aria-label="選擇線條"></select>
+      <select id="edScope" aria-label="調整範圍"><option value="scene">本幕全部時間</option><option value="range">已設區間</option></select>
+      <button id="edHideStroke" class="accent">隱藏</button>
+      <button id="edRestoreStroke">恢復預設</button>
+     </div>
+     <div class="tools">
+      <label>粗細<input type="range" id="edWeight" min="10" max="200" step="5"><output id="edWeightText"></output></label>
+      <label>不透明度<input type="range" id="edOpacity" min="0" max="100" step="5"><output id="edOpacityText"></output></label>
+     </div>
+    </fieldset>
+   </details>
    <div class="transport">
     <button id="edPlay" class="accent">▶ 播放</button>
     <button id="edStart">回開頭</button><button id="edSlow" aria-pressed="false">半速</button>
@@ -989,7 +1018,7 @@ function closedShop(ctx,art,t,person){
   ctx.moveTo(338,149-6*raise)
   ctx.lineTo(346,146-6*raise)
   ctx.lineTo(x,y+3)
-  ctx.stroke()
+  storyStroke('pointer',[[338,149-6*raise],[346,146-6*raise],[x,y+3]])
  }
  ctx.fillStyle='#402535'
  ctx.fillRect(x-3,y-1,6,6)
@@ -1657,7 +1686,7 @@ const shorePair=(()=>{
    ctx.moveTo(-8,-1)
    ctx.lineTo(0,-4)
    ctx.lineTo(8,-1)
-   ctx.stroke()
+   storyStroke('shoes',[[-8,-1],[0,-4],[8,-1]])
    ctx.restore()
   }
   shoes(handX,handY,lift,grip)
@@ -2010,18 +2039,18 @@ const collection=(()=>{
   ctx.fillStyle=c;ctx.fill()
   if(edge){ctx.lineWidth=1;ctx.strokeStyle=edge;ctx.stroke()}
  }
- function line(x,y,x2,y2,c=wood,width=1){
+ function line(key,x,y,x2,y2,c=wood,width=1){
   ctx.beginPath();ctx.moveTo(R(x),R(y));ctx.lineTo(R(x2),R(y2))
-  ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke()
+  ctx.strokeStyle=c;ctx.lineWidth=width;storyStroke(key,[[R(x),R(y)],[R(x2),R(y2)]])
  }
  function fade(amount,fn){
   if(amount<=0)return
   ctx.save();ctx.globalAlpha*=Math.min(1,amount);fn();ctx.restore()
  }
- function stone(x,y,w=8){dot(x,y,w,w*.45,'#7a8491');line(x-w*.6,y-1,x+1,y-2,'#d3e0ed')}
+ function stone(x,y,w=8){dot(x,y,w,w*.45,'#7a8491');line('stone',x-w*.6,y-1,x+1,y-2,'#d3e0ed')}
  function leaf(x,y,c=moss,size=1){
   dot(x,y,6*size,3*size,c)
-  line(x-8*size,y+3*size,x+4*size,y-1,'#d7c976')
+  line('leaf',x-8*size,y+3*size,x+4*size,y-1,'#d7c976')
  }
  function flower(x,y,c='#cb9bff'){
   for(let i=0;i<5;i++)dot(x+4*sin(i*1.257),y+4*Math.cos(i*1.257),2.4,2.4,c,'#673e71')
@@ -2044,9 +2073,9 @@ const collection=(()=>{
  }
  function deer(x,y,z){
   ctx.save();ctx.translate(x,y);ctx.scale(z,z)
-  for(const i of [-7,-4,4,7])line(i,-11,i+sin(x/4+i)*2,0,wood,2)
-  dot(0,-13,10,6,'#c88550');line(6,-14,11,-24,wood,5);dot(13,-24,5,4,'#ce9466')
-  line(11,-25,8,-31,wood,3);box(14,-26,2,2,ink);box(17,-24,2,2,ink)
+  for(const i of [-7,-4,4,7])line('legs',i,-11,i+sin(x/4+i)*2,0,wood,2)
+  dot(0,-13,10,6,'#c88550');line('neck',6,-14,11,-24,wood,5);dot(13,-24,5,4,'#ce9466')
+  line('ear',11,-25,8,-31,wood,3);box(14,-26,2,2,ink);box(17,-24,2,2,ink)
   for(let k=0;k<3;k++)box(-6+4*k,-15,2,2,cream)
   ctx.restore()
  }
@@ -2100,7 +2129,7 @@ const collection=(()=>{
   function rain(x,y,count=50){
    for(let i=0;i<count;i++){
     const a=x+(i*47)%160,b=y+(i*21+t*135)%85
-    line(a,b,a-2,b+6,'#def5ffcc')
+    line('rain',a,b,a-2,b+6,'#def5ffcc')
    }
   }
   function log(x,y){
@@ -2145,7 +2174,7 @@ const collection=(()=>{
     // Follow the offsets without rounding the original subpixel prop path.
     const hand=editor?sx+(cast[1].x-R(sx)):sx,guard=editor?mx+(cast[0].x-R(mx)):mx
     boot(165+(hand+13-165)*take,171+(editor?cast[1].y-194:-15)*take+13*u(13.8,14.6)-13*u(18,18.5),1.22)
-    if(t>=19.1)line(guard+7,cast[0].y-17,hand,cast[1].y-19,'#553431',4)
+    if(t>=19.1)line('rescue',guard+7,cast[0].y-17,hand,cast[1].y-19,'#553431',4)
     break
    }
    case 'H53':{
@@ -2196,10 +2225,10 @@ const collection=(()=>{
     const plank=tide?1:u(12.35,14.57),x=209+31*plank+(tide?23*(u(0,3)-u(5.6,7.2)):0)
     const y=196+(tide?sin(t*4)*1.5:0)
     if(plank)item('wood_chunk',x,y,0,.95,1.5*plank)
-    line(274,178,tide?x:256,tide?y:165+3*sin(t*4))
+    line('rope',274,178,tide?x:256,tide?y:165+3*sin(t*4))
     if(tide&&t>=10.3){
      const h=18*u(10.3,11.86)
-     line(x,y,x,y-h);leaf(x+4,y-h,'#82b54a')
+     line('stem',x,y,x,y-h);leaf(x+4,y-h,'#82b54a')
     }
     break
    }
@@ -2265,7 +2294,7 @@ const collection=(()=>{
      dot(136,188,16,Math.abs(6*Math.cos(pi*u(0,1.4))),t<.7?'#7e7668':'#9ca8af')
      const x=158-66*u(5.65,7.74),y=183-22*pulse(5.65,7.74)
      leaf(x,y);dot(x,y-5,4,4,'#e1a250');dot(x,y-5,2,2,wood)
-     line(x+4,y-2,x+6,y-7)
+     line('tip',x+4,y-2,x+6,y-7)
     }
     break
    }
@@ -2276,7 +2305,7 @@ const collection=(()=>{
      pair(t<2?'walk':'idle',t>=9.9?'hold':'idle')
      if(t>=9.9)for(let j=0;j<6;j++){
       const x=154+15*j+(t-9.9)*39,y=103+6*(j%3)-(t-9.9)*25
-      for(const d of [-1,1])line(x,y,x+d*5,y+4*sin(17*t+j),ink,2)
+      for(const d of [-1,1])line('wing',x,y,x+d*5,y+4*sin(17*t+j),ink,2)
      }
     }else if(id==='W11'){
      pair('reach_v3','hold',240,180,40)
@@ -2321,7 +2350,7 @@ const collection=(()=>{
      for(const side of [1,-1]){
       if(side===-1&&t<7.5)continue
       const d=u(side===1?0:7.5,side===1?1.42:9.17)
-      line(240+side*5,160,240+side*(5+12*d),159,'#ffe371',2)
+      line('shine',240+side*5,160,240+side*(5+12*d),159,'#ffe371',2)
       dot(240+side*5,161,2,4,'#e79b32')
      }
     }else{
@@ -2340,10 +2369,10 @@ const collection=(()=>{
     S(sx,180,vine&&t>4?'crouch':move?'walk':'idle',move<1||!vine)
     if(vine){
      const x=t<2.7?230-27*u(.45,1.5):217+16*u(2.7,3.4)-19*u(4,6)
-     line(230,193,x,170,moss,3);leaf(x,174)
+     line('vine',230,193,x,170,moss,3);leaf(x,174)
     }else{
      signal(187,181,0)
-     if(move)line(mx+7,161,sx-6,163,wood,3)
+     if(move)line('hands',mx+7,161,sx-6,163,wood,3)
     }
     break
    }
@@ -2353,7 +2382,7 @@ const collection=(()=>{
     for(const x of [220,260])for(const y of [170,186])if(x!==260||y!==186)leaf(x,y)
     if(id==='F09'){
      for(let j=0;j<2;j++)for(let i=0;i<12*u(0,1.8);i++)
-      line(246+2*i,183+j*6+i%2*3,248+2*i,183+j*6+(1-i%2)*3,ink)
+      line('writing',246+2*i,183+j*6+i%2*3,248+2*i,183+j*6+(1-i%2)*3,ink)
      if(t>10.6)for(let j=0;j<2;j++)leaf(276-18*u(10.6,12.4),180+9*j,j?moss:'#c59a35')
     }
     break
@@ -2451,7 +2480,7 @@ const collection=(()=>{
    case 'H03':{
     cabin(t);pair('reach_v3','idle',240,172)
     dot(292,141,14,23,'#bbdfdf',wood)
-    line(267,133,272+3*sin(t*3),123,ink,2)
+    line('hair',267,133,272+3*sin(t*3),123,ink,2)
     const x=267-38*u(8.5,9.75),y=131+21*u(8.5,9.75)+6*pulse(3.6,4.3)+6*pulse(4.4,5.1)+6*pulse(8,8.5)
     box(x-7,y,14,2,wood)
     for(let i=-5;i<=5;i+=2)box(x+i,y+2,1,5,wood)
@@ -2466,11 +2495,11 @@ const collection=(()=>{
      const q=u(10.3,13),x=224+39*q,y=76+4*sin(t*4)
      const shadow='#2c2530'
      dot(x,y,10,7,shadow)
-     for(const d of [-1,1])line(x+3*d,y,x+8*d,y-19,shadow,5)
+     for(const d of [-1,1])line('shadowEar',x+3*d,y,x+8*d,y-19,shadow,5)
      box(x+(q>0?7:-8),y-1,2,2,cream)
      if(q){
       dot(258+49*q,74,12,9,shadow)
-      for(let i of [-1,1])line(255+49*q,76,239+49*q,76+i*5,shadow,5)
+      for(let i of [-1,1])line('shadowMouth',255+49*q,76,239+49*q,76+i*5,shadow,5)
      }
     }else{
      frame(355,106,1.83)
@@ -2485,7 +2514,7 @@ const collection=(()=>{
     cabin(t,false,row&&t<1.8)
     const cone=(x,y,r)=>{
      dot(x,y,4*r,6*r,'#9a582b')
-     for(let i=0;i<3;i++)line(x-2*r,y+(i-1)*3*r,x+2*r,y+(i-1)*3*r-1,'#eaaa55')
+     for(let i=0;i<3;i++)line('glint',x-2*r,y+(i-1)*3*r,x+2*r,y+(i-1)*3*r-1,'#eaaa55')
     }
     if(windowShot){
      const pan=row?1-u(1,1.8):0
@@ -2586,9 +2615,9 @@ const collection=(()=>{
      for(let j=0;j<(chicken?2:6);j++){
       const x=chicken?259+j*11-46*pass*(j===0):208+j*5+(j>2?39*pass:0)
       const y=153-(j?0:2)-8*sin(pi*pass)*(chicken?j===0:j>2)
-      if(chicken)line(x,y,x+5,y-8,cream,3)
+      if(chicken)line('bone',x,y,x+5,y-8,cream,3)
       dot(x,y,chicken?5:3,4,'#b85426')
-      line(x-2,y-2,x+1,y-2,'#ffbb55')
+      line('food',x-2,y-2,x+1,y-2,'#ffbb55')
      }
     }else if(id==='H07'){
      item('pot',241,151,1);steam(241,139)
@@ -2604,7 +2633,7 @@ const collection=(()=>{
      dot(x+8*u(8.1,9.2),141-7*u(8.1,9.2),8,3,wood)
     }else{
      item('plate',240,155);dot(240,151,4,4,'#b43c49')
-     for(const i of [-1,1])line(240+i*23,150,240+i*(17-12*pulse(0,2.7)),151,'#e4b58c',3)
+     for(const i of [-1,1])line('reach',240+i*23,150,240+i*(17-12*pulse(0,2.7)),151,'#e4b58c',3)
      if(t>=8.6)item('forage_knife',218,162-20*u(8.6,10.1),0,1.6)
     }
     break
@@ -2614,9 +2643,9 @@ const collection=(()=>{
      yardView();pair('hold','hold',240,175,84)
      table(192,169,96)
      for(const x of [214,267]){item('plate',x,164);item('bowl',x,157)}
-     if(t<16.9)line(202,166,278,166,cream)
+     if(t<16.9)line('table',202,166,278,166,cream)
      item('pot',230+10*u(10.1,12.7),143+19*u(10.1,12.7))
-     if(t>16.2)line(273,154,244,167,'#db907f',3)
+     if(t>16.2)line('arm',273,154,244,167,'#db907f',3)
      break
     }
     const early=id==='H31',late=id==='H48',move=u(6.5,8.1)
@@ -2667,8 +2696,8 @@ const collection=(()=>{
     if(id==='H11'){
      M(209,158,'reach_v3');S(266,158,'reach_v3',false,0,5*(1-u(9.1,10.6)))
      const y=113+17*u(9.1,11.4)
-     box(235,y,8,2,ink);line(219,138,230,y,wood,3);box(224,y,11,5,'#565461')
-     line(257,138,243,y+2,'#dd9ba1',4)
+     box(235,y,8,2,ink);line('tool',219,138,230,y,wood,3);box(224,y,11,5,'#565461')
+     line('sleeve',257,138,243,y+2,'#dd9ba1',4)
      break
     }
     if(id==='H12'){
@@ -2694,7 +2723,7 @@ const collection=(()=>{
      const rot=pi*(u(11.6,13.3)-u(14,16))
      item('map_open',240,155,0,1.7,rot)
      if(t<11.6){
-      line(232,150,232+17*u(0,4.3),150+6*u(0,4.3),wood)
+      line('short',232,150,232+17*u(0,4.3),150+6*u(0,4.3),wood)
       item('quill',237+17*u(0,4.3),139+6*u(0,4.3))
      }
     }else if(id==='H25'){
@@ -2731,10 +2760,10 @@ const collection=(()=>{
      const detour=u(10.5,12.4)
      M(186+101*u(0,3)-77*detour,182+23*pulse(10.5,12.4),t<3?'crouch':'walk',t<10.5)
      S(306,177)
-     line(163,141,264,141);item('laundry',225,153,Math.floor(t*3)%4)
+     line('laundry',163,141,264,141);item('laundry',225,153,Math.floor(t*3)%4)
     }else{
      pair('reach_v3','idle')
-     line(233,87,240,133,wood,3);dot(239,137,7,7,'#d44a37')
+     line('twig',233,87,240,133,wood,3);dot(239,137,7,7,'#d44a37')
      leaf(250,124,t>12?'#98ad61':moss,2)
      if(t>12)for(let j=0;j<10;j++)dot(243+j%5*3,121+4*Math.floor(j/5),1.3,1.6,cream)
     }
@@ -2751,7 +2780,7 @@ const collection=(()=>{
     }
     if(t<8.24){
      const x=393+32*u(6.6,8.2)
-     line(x,92,x-9,112);line(x-9,112,x,130);line(x,92,x,130,cream)
+     line('bow',x,92,x-9,112);line('bow',x-9,112,x,130);line('string',x,92,x,130,cream)
      if(t>=5.7)ctx.drawImage(art.makoto_hold,36,44,12,5,x,110,425-x,5)
     }
     break
@@ -2775,7 +2804,7 @@ const collection=(()=>{
     }
     if(pupa){
      const x=195-28*u(15,18),y=123-35*u(15,18)
-     line(195,94,195,120)
+     line('pupa',195,94,195,120)
      dot(195,123,3,7,moss)
      if(t>15)for(const d of [-1,1])dot(x+d*4,y,4+sin(t*16)*2,5,'#ffa847')
      item('paper',177,162,1);item('quill',188,146)
@@ -2838,7 +2867,7 @@ const collection=(()=>{
      const hand=u(10,11.84)
      item('quill',260,142)
      item('forage_knife',224+30*hand,155)
-     line(212+31*hand,150,236+31*hand,147,wood,3)
+     line('grip',212+31*hand,150,236+31*hand,147,wood,3)
      item('field_notes',248-22*u(15.7,17.4),167,1)
     }else if(song){
      item('laundry',258,159,Math.floor(Math.min(t,3.38)*2)%4)
@@ -2879,7 +2908,7 @@ const collection=(()=>{
     item('field_notes',240,177,1,2.1)
     const type=id==='17'?+(t>=16.2)+ +(t>=20.6):id==='18'?Math.floor(t*1.4)%3:1
     if(id!=='19')item('mushroom_set',251,175,type,1.3)
-    if(id==='17')line(266,152,252,175,'#da8999',3)
+    if(id==='17')line('point',266,152,252,175,'#da8999',3)
     break
    }
    case '20':{
@@ -2926,8 +2955,8 @@ const collection=(()=>{
     if(desk)table(195,184,92)
     const moving=race?u(0,3)+u(4.1,7.9):u(0,2)+u(11.5,14)
     const x=desk?217:race?218:257-41*(u(9.2,10.7)-u(13.9,14.9))
-    line(x,157,x+6*sin(moving*18),180,desk?'#d18e6d':wood,2)
-    if((race&&t>=4.1)||(desk&&t>=11.5))line(264,157,248+6*sin(moving*18),180,wood,2)
+    line('pen',x,157,x+6*sin(moving*18),180,desk?'#d18e6d':wood,2)
+    if((race&&t>=4.1)||(desk&&t>=11.5))line('secondPen',264,157,248+6*sin(moving*18),180,wood,2)
     // Only disturbed sand is shown. Do not invent letterforms or a reading.
     break
    }
@@ -3309,7 +3338,25 @@ function editorClock(scene,rows){
  return {waits,length,at,output,elapsed}
 }
 
-// E2.1 uses the existing reel's actor calls. The exported offsets are relative
+// Stable groups identify what was drawn, independent of animation, draw
+// order and actor coordinates. Only explicit illustration strokes opt in.
+const strokeLabels={
+ rescue:'真與桑德拉的拉手線',hands:'兩人之間的牽手線',reach:'餐盤兩側的手部線',
+ arm:'桌邊伸手線',sleeve:'右側手臂線',tool:'左側工具線',point:'指向筆記的手',
+ grip:'握持線',pointer:'指向招牌的手臂',pen:'書寫線',secondPen:'第二條書寫線',
+ shoes:'鞋帶',rope:'繫繩',string:'弓弦',bow:'弓身',laundry:'曬衣繩',pupa:'懸絲',
+ stone:'石頭亮邊',leaf:'葉脈',legs:'鹿腳',neck:'鹿頸',ear:'鹿耳',rain:'雨絲',
+ stem:'葉柄',tip:'葉旁短線',wing:'飛鳥翅膀',shine:'金色光線',vine:'藤蔓',
+ writing:'紙上細線',hair:'髮絲',shadowEar:'影子的耳朵',shadowMouth:'影子的嘴',
+ glint:'金色短線',bone:'雞腿骨',food:'食物亮邊',short:'手邊短線',twig:'枝條'
+}
+function storyStroke(key,points){
+ // The old N12 connector is opt-in only. Keep the reach and recoil poses.
+ if(activeDirection)activeDirection.stroke(key,points)
+ else if(key!=='rescue')ctx.stroke()
+}
+
+// E2.2 uses the existing reel's actor calls. The exported offsets are relative
 // to that performance, in original canvas pixels, never screen coordinates.
 function createEditor(){
  const catalog=directionCatalog()
@@ -3325,14 +3372,15 @@ function createEditor(){
  const original={dx:0,dy:0,flip:false,pose:null,rate:1,still:null}
  const version='76fa4c84f31b',oldKey='island-direction.e1.'+version
  const e2Key='island-direction.e2.'+version
- const storageKey='island-direction.e2.1.'+version
- const pack=changes=>JSON.stringify({format:'days-island-editor',schema:3,baseVersion:version,changes})
+ const e21Key='island-direction.e2.1.'+version
+ const storageKey='island-direction.e2.2.'+version
+ const pack=changes=>JSON.stringify({format:'days-island-editor',schema:4,baseVersion:version,changes})
  const sort=(a,b)=>ids.indexOf(a.scene)-ids.indexOf(b.scene)||a.time-b.time||
   Number(isWait(b))-Number(isWait(a))||(a.actor||'').localeCompare(b.actor||'')
  const seconds=t=>Number.isFinite(t)&&t>=0&&edRound(t)===t
  function unpack(raw){
   const data=JSON.parse(raw)
-  if(data?.format!=='days-island-editor'||![1,2,3].includes(data.schema)||data.baseVersion!==version||
+  if(data?.format!=='days-island-editor'||![1,2,3,4].includes(data.schema)||data.baseVersion!==version||
      !Array.isArray(data.changes)||data.changes.length>5000)throw Error('版本或格式不符')
   const seen=new Set()
   const rows=data.changes.map(row=>{
@@ -3343,6 +3391,7 @@ function createEditor(){
     if((actor!=='both'&&i<0)||!seconds(duration)||duration<.03||duration>60)throw Error('待機設定無效')
     return {kind,scene,actor,time,duration}
    }
+   if(data.schema===4&&isInk(row))return readStroke(row)
    if(data.schema>=2&&kind)return parseLayer(row,seen)
    if(kind!==undefined||i<0||seen.has(id)||
       !Number.isInteger(dx)||Math.abs(dx)>480||!Number.isInteger(dy)||Math.abs(dy)>240||
@@ -3367,6 +3416,12 @@ function createEditor(){
    }
    return change
   }).sort(sort)
+  const ends=new Map()
+  for(const r of rows.filter(isInk)){
+   const key=r.scene+'/'+r.slot
+   if(ends.get(key)>r.time)throw Error('線條時間重疊')
+   ends.set(key,r.end)
+  }
   for(const id of ids){
    const {length}=editorClock(catalog.get(id),rows)
    if(rows.some(r=>r.scene===id&&(r.end??r.time)>length))throw Error('修改點超出演出')
@@ -3432,11 +3487,11 @@ function createEditor(){
  const value=id=>el('ed'+id).value,num=id=>el('ed'+id).valueAsNumber
  const put=(id,v)=>{el('ed'+id).value=v}
  const cueKey=r=>r.kind+'/'+r.slot
- const cueTitle=r=>r.kind==='prop'?titleOf(r.asset):r.kind==='line'?'對白 · '+scene.lines[r.slot][3]:
+ const cueTitle=r=>isInk(r)?inkLabel(r):r.kind==='prop'?titleOf(r.asset):r.kind==='line'?'對白 · '+scene.lines[r.slot][3]:
   names[actors.indexOf(r.actor)]+' · '+(titles[r.icon]||r.icon)
  let cues=[],activeCue=null,visible=[],paintedBack=false,normalDraw,boxes=[]
  function getCues(){
-  const local=changes.filter(r=>r.scene===scene.id&&r.end)
+  const local=changes.filter(r=>r.scene===scene.id&&r.end&&!isInk(r))
   const rows=[]
   for(const [kind,list] of [['line',scene.lines],['face',scene.faces]]){
    list.forEach(([a,b,i,icon],slot)=>{
@@ -3766,10 +3821,131 @@ function createEditor(){
   else seek(key.time)
  }
 
+  const inkPanel=el('edInk'),strokeMenu=el('edStroke'),scope=el('edScope')
+ const defaultInk=slot=>({weight:100,opacity:slot==='rescue'?0:100})
+ const isInk=r=>r.kind==='stroke'
+ const inkLabel=r=>strokeLabels[r.slot]+' · '+(r.opacity?'粗細 '+r.weight+'%／不透明度 '+r.opacity+'%':'隱藏')
+ const inInkRange=r=>r.time<=stamp()&&(stamp()<r.end||stamp()===clock.length&&r.end===clock.length)
+ let hits=[],onStage=new Set(),inkRows=[],appliedInk=new Map(),trialInk=null,inkOptions=null
+ function readStroke(row){
+  const {scene,slot,time,end,weight,opacity}=row
+  if(typeof slot!=='string'||!Object.hasOwn(strokeLabels,slot)||!seconds(end)||end<=time||
+     !integer(weight,10,200)||!integer(opacity,0,100)||weight%5||opacity%5)throw Error('線條資料無效')
+  return {kind:'stroke',scene,slot,time,end,weight,opacity}
+ }
+ function beginStrokes(){
+  onStage.clear();hits=[];appliedInk.clear()
+  if(before)return
+  for(const r of inkRows)if(inInkRange(r))appliedInk.set(r.slot,r)
+  if(trialInk&&inInkRange(trialInk))appliedInk.set(trialInk.slot,trialInk)
+ }
+ resolve.stroke=(key,points)=>{
+  onStage.add(key)
+  const {opacity,weight}=appliedInk.get(key)||defaultInk(key)
+  if(inkPanel.open&&!playing&&!before){
+   const matrix=ctx.getTransform()
+   const path=points.map(([x,y])=>matrix.transformPoint({x,y}))
+   hits.push({key,path,width:ctx.lineWidth*weight/100})
+  }
+  if(!opacity)return
+  ctx.save()
+  ctx.lineWidth*=weight/100
+  ctx.globalAlpha*=opacity/100
+  ctx.stroke()
+  ctx.restore()
+ }
+ function pickStroke(x,y){
+  if(!inkPanel.open||!hits.length)return false
+  let pick=null,best=Infinity
+  for(const {key,path,width} of hits){
+   for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y
+    const u=limit(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1)
+    const dist=Math.hypot(x-a.x-u*dx,y-a.y-u*dy)
+    if(dist<best&&dist<=5/zoom+width/2){best=dist;pick=key}
+   }
+  }
+  if(!pick)return false
+  strokeMenu.value=pick
+  syncInk()
+  return true
+ }
+ function syncInk(){
+  const keys=[...new Set([...onStage,...inkRows.map(r=>r.slot)])]
+  const signature=keys.map(k=>k+(onStage.has(k)?'+':'-')).join()
+  if(signature!==inkOptions){
+   const previous=strokeMenu.value
+   strokeMenu.replaceChildren()
+   for(const key of keys)strokeMenu.add(new Option(strokeLabels[key]+(onStage.has(key)?'':'（其他時間）'),key))
+   if(keys.includes(previous))strokeMenu.value=previous
+   inkOptions=signature
+  }
+  const slot=strokeMenu.value
+  textAt('edInkCount',onStage.size?'此刻 '+onStage.size+' 組':'此刻沒有可調線條')
+  el('edInkFields').hidden=!slot
+  el('edInkFields').disabled=before||playing
+  stage.classList.toggle('picking',inkPanel.open&&!!onStage.size&&!before&&!playing)
+  scope.options[1].textContent='區間 '+startAt.toFixed(2)+' – '+stopAt.toFixed(2)+' 秒'
+  let tip='暫停後點畫面上的線，或從清單選擇。同類重複筆畫會一起調整。'
+  if(!slot)tip='請移到線條出現的時間。角色圖、背景內的筆畫與編輯用軌跡不在此清單。'
+  else if(!onStage.has(slot))tip='這條線此刻沒有出現。移到它出現的時間即可預覽。'
+  else if(scope.value==='range')tip='用下方「設起點」「設終點」指定修改區間。區間外維持原設定。'
+  else if(slot==='rescue')tip='拉手線預設隱藏。按「顯示」可查看舊畫法，演出中的伸手與回身仍會保留。'
+  textAt('edInkTip',tip)
+  if(!slot)return
+  const style=trialInk||appliedInk.get(slot)||defaultInk(slot)
+  if(!trialInk){
+   put('Weight',style.weight);put('Opacity',style.opacity)
+  }
+  textAt('edWeightText',style.weight+'%')
+  textAt('edOpacityText',style.opacity+'%')
+  textAt('edHideStroke',style.opacity?'隱藏':'顯示')
+ }
+ function changeInk(fields,previewOnly=false,reset=false){
+  if(playing||before||drag||!strokeMenu.value)return
+  const slot=strokeMenu.value,partial=scope.value==='range'
+  const start=partial?startAt:0,end=partial?stopAt:clock.length
+  const row={kind:'stroke',scene:scene.id,slot,time:start,end,
+   weight:Number(value('Weight')),opacity:Number(value('Opacity')),...fields}
+  trialInk=previewOnly?row:null
+  if(previewOnly){paint();return}
+  // Split existing settings at both boundaries. Outside the edited range
+  // the exact prior styles survive, including previously hidden groups.
+  const next=[]
+  for(const r of changes){
+   if(!isInk(r)||r.scene!==scene.id||r.slot!==slot||r.end<=start||r.time>=end){
+    next.push(r);continue
+   }
+   if(r.time<start)next.push({...r,end:start})
+   if(r.end>end)next.push({...r,time:end})
+  }
+  if(!reset)next.push(row)
+  commit(next)
+ }
+ function focusStroke(row){
+  inkPanel.open=true
+  strokeMenu.value=row.slot
+  if(row.time===0&&row.end===clock.length)scope.value='scene'
+  else{
+   startAt=row.time;stopAt=row.end;scope.value='range';repeat=false;showRange()
+  }
+  syncInk()
+ }
+ inkPanel.ontoggle=()=>{if(inkPanel.open)pause();paint()}
+ strokeMenu.onchange=scope.onchange=()=>syncInk()
+ el('edHideStroke').onclick=()=>changeInk({opacity:Number(value('Opacity'))?0:100})
+ el('edRestoreStroke').onclick=()=>changeInk({},false,true)
+ for(const id of ['Weight','Opacity']){
+  const input=el('ed'+id)
+  input.oninput=()=>changeInk({},true)
+  input.onchange=()=>changeInk({})
+  input.onblur=()=>{if(trialInk){trialInk=null;paint()}}
+ }
+
  try{
   storage=window.localStorage
   saved=storage.getItem(storageKey)
-  const raw=saved??storage.getItem(e2Key)??storage.getItem(oldKey)
+  const raw=saved??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
   if(raw!==null)changes=unpack(raw)
   status(raw===null?'草稿只存於此瀏覽器':'已載入本機草稿')
  }catch{
@@ -3814,6 +3990,7 @@ function createEditor(){
  let repeat=false,startAt=0,stopAt=0
  function showRange(){
   press(el('edRepeat'),repeat)
+  syncInk()
   textAt('edRange',startAt.toFixed(2)+' – '+stopAt.toFixed(2)+' 秒')
  }
  el('edA').onclick=()=>{
@@ -3843,6 +4020,7 @@ function createEditor(){
  function retime(){
   const length=clock?.length
   clock=editorClock(scene,changes)
+  inkRows=changes.filter(r=>isInk(r)&&r.scene===scene.id)
   if(length!==clock.length||!stopAt){
    startAt=0;stopAt=clock.length;repeat=false;showRange()
   }
@@ -3871,7 +4049,7 @@ function createEditor(){
   const next=[],lost=[]
   for(let row of changes){
    if(row===old)continue
-   if(row.scene===scene.id&&row.end>start){
+   if(row.scene===scene.id&&(row.end>start||isInk(row)&&row.end===start&&start===clock.length)){
     const until=row.end>=end?edRound(row.end+delta):Math.min(row.end,stop)
     if(row.time<=start&&until<=row.time){lost.push(row);continue}
     row={...row,end:until}
@@ -3952,15 +4130,15 @@ function createEditor(){
      ()=>{select(i);seek(m.time)},m.pose||action!=='原演出'?'':'auto')
    })
   }
-  for(const kind of ['line','face','prop']){
+  for(const kind of ['line','face','prop','stroke']){
    const tracks=[]
-   for(const r of cues.filter(r=>r.kind===kind)){
+   for(const r of kind==='stroke'?inkRows:cues.filter(r=>r.kind===kind)){
     let track=tracks.find(v=>v.end<=r.time)
     if(!track){track={div:lane()};tracks.push(track)}
     track.end=r.end
     segment(track.div,cueTitle(r),r.time,r.end,()=>{
-     seek(r.time);loadCue(r)
-    },'cue')
+     seek(r.time);if(isInk(r))focusStroke(r);else loadCue(r)
+    },isInk(r)?'ink':'cue')
    }
   }
   if(clock.waits.length){
@@ -4001,6 +4179,7 @@ function createEditor(){
   })
   const prior=preview
   activeDirection=resolve
+  beginStrokes()
   beginLayers()
   try{
    if(scene.study){
@@ -4090,6 +4269,7 @@ function createEditor(){
  function paint(){
   render()
   motionPanel()
+  syncInk()
   el('edSeek').value=time
   textAt('edTime',time.toFixed(2)+' / '+clock.length.toFixed(2)+' s')
   textAt('edPlay',playing?'Ⅱ 暫停':'▶ 播放')
@@ -4143,7 +4323,7 @@ function createEditor(){
    const mark=document.createElement('i')
    mark.style.left=pct(row.time/clock.length)
    marks.append(mark)
-   button(line,row.time.toFixed(2)+' 秒',()=>{if(i>=0)select(i);seek(row.time);if(row.end)loadCue(row)})
+   button(line,row.time.toFixed(2)+' 秒',()=>{if(i>=0)select(i);seek(row.time);if(isInk(row))focusStroke(row);else if(row.end)loadCue(row)})
    const label=document.createElement('span')
    const details=[row.to?curves[row.to.mode][0]:'',row.dx?'X '+signed(row.dx):'',row.dy?'Y '+signed(row.dy):'',row.flip?'翻轉':'',
     labels[row.pose],row.still!==null?'第 '+(row.still+1)+' 格':row.rate!==1?row.rate+' 倍':''].filter(Boolean)
@@ -4266,13 +4446,13 @@ function createEditor(){
   scene=catalog.get(id)
   if(![...el('edScene').options].some(o=>o.value===id))el('edSearch').value=''
   newMode='smooth';newWalk=true;lastKey=undefined
-  activeCue=null;stopAt=0;cues=[]
+  activeCue=null;stopAt=0;cues=[];trialInk=null;scope.value='scene';inkOptions=null;onStage.clear()
   const pos=positions.get(id)
   time=pos?.time??opening[id]??scene.stops[0]??0
   retime()
   el('edReturn').href='?story=collection&scene='+id+'#cabin'
   for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
-  document.title='日子小島 · 演出編輯器 E2.1｜'+scene.title
+  document.title='日子小島 · 演出編輯器 E2.2｜'+scene.title
   select(pos?.selected??1);compare(false)
   if(location.protocol!=='file:')history.replaceState(null,'','?story=editor&scene='+encodeURIComponent(id)+'#cabin')
  }
@@ -4309,7 +4489,7 @@ function createEditor(){
   pause();paint()
   const rect=ctx.canvas.getBoundingClientRect(),scale=480/rect.width
   const x=(e.clientX-rect.left)*scale,y=(e.clientY-rect.top)*scale
-  if(startPropDrag(e,x,y,scale))return
+  if(pickStroke(x,y)||startPropDrag(e,x,y,scale))return
   const options=[selected,1-selected].filter(i=>{
    const a=cast[i]
    return a.alpha>.05&&Math.abs(a.x-x)<=24&&y>=a.y-55&&y<=a.y+6
@@ -4371,7 +4551,7 @@ function createEditor(){
  el('edDownload').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([pack(changes)],{type:'application/json'}))
-  a.download='island-E2.1-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
+  a.download='island-E2.2-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
@@ -4389,7 +4569,7 @@ function createEditor(){
    const first=next[0]
    if(first){open(first.scene);select(Math.max(0,actors.indexOf(first.actor)));seek(first.time)}
    notice('已載入 '+next.length+' 個修改點。')
-  }catch{notice('無法匯入，請使用同一基準的 E1、E2 或 E2.1 修改檔。原草稿已保留。')}
+  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.2 修改檔。原草稿已保留。')}
  }
  for(const id of pinned){
   const s=catalog.get(id)
@@ -4402,8 +4582,11 @@ function createEditor(){
   title.append(detail)
   b.append(tile(ctx.canvas,0,0,480,240),title)
  }
- const requested=new URLSearchParams(location.search).get('scene')
+ const params=new URLSearchParams(location.search),requested=params.get('scene')
  open(ids.includes(requested)?requested:pinned[0])
+ if(params.has('at')&&ids.includes(requested)&&seconds(Number(params.get('at')))){
+  seek(clock.output(Number(params.get('at'))))
+ }
  document.querySelector('main').hidden=true
  document.body.classList.add('directing')
  studio.hidden=false
