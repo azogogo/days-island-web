@@ -410,6 +410,12 @@ body.directing{background:#f4f1e7;color:#263e36}
 #edObjectBox.absent{border-style:dashed;border-color:#ffdb83}
 #studio .lane button.sourceCue{background:#d2ebd1;color:#164c38;border-left-color:#35785d;min-width:7px}
 @media(max-width:760px){#edObjects{padding:8px}}
+#studio fieldset.orientation{min-width:0;border:1px solid #cddaca;padding:7px;background:#fffdf6;border-radius:9px;margin:8px 0}
+#studio .orientation input[type=range]{flex:1 1 95px;padding:0;min-width:68px;max-width:100%;accent-color:var(--pine);cursor:pointer}
+#studio .orientation label,#studio #edObjCarry label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#studio .orientation button,#studio #edObjCarry button{padding:6px 9px}
+#studio #edObjAnchor{color:var(--pine);font-size:13px;padding:3px 6px;border-radius:5px;background:#dcebdc}
+#studio .orientation[hidden]{display:none}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -456,7 +462,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 <button id="priorScene">上一幕</button><button id="nextScene">下一幕</button>
 <button id="cueMode" aria-pressed="false">逐句</button>
 <button id="foley" aria-pressed="false">音效</button>
-<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.5</a>
+<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.6</a>
 <button id="linkScene">複製本幕連結</button>
 </div>
 </div>
@@ -525,7 +531,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 </main><div id="studio" hidden>
  <div class="mast">
   <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#c77039" d="M28 1h6v12h-6z"/><path fill="#286153" d="M16 0h4v4h5v4h5v4h4v4h2v3h-5v13H5V19H0v-3h2v-4h4V8h5V4h5z"/><path fill="#ffdc90" d="M10 18h6v6h-6zm10 0h7v14h-7z"/></svg>
-   <strong>日子小島</strong><span>演出編輯器</span><b>E2.5</b>
+   <strong>日子小島</strong><span>演出編輯器</span><b>E2.6</b>
   </div>
   <div class="actions">
    <button id="edImport">匯入</button><input type="file" id="edFile" accept=".json" hidden>
@@ -563,12 +569,25 @@ body.directing{background:#f4f1e7;color:#263e36}
       <select id="edObjectMode" aria-label="修改範圍"><option value="base">整幕微調</option><option value="pin">此刻定位</option></select>
       <button id="edObjHide">隱藏</button><button id="edObjPick">圖鑑換圖</button>
      </div>
+     <fieldset class="tools orientation" id="edObjRotate">
+      <button id="edObjLeft" aria-label="左轉十五度">↶ 15°</button>
+      <label>旋轉<input id="edObjangle" type="number" min="-360" max="360" step="1" value="0">°</label>
+      <button id="edObjRight" aria-label="右轉十五度">↷ 15°</button>
+      <input type="range" id="edObjSlider" min="-360" max="360" step="1" value="0" aria-label="拖動旋轉">
+      <button id="edObjZero">歸零</button>
+      <button id="edObjflip" aria-pressed="false">水平翻轉</button>
+      <button id="edObjflipY" aria-pressed="false">垂直翻轉</button>
+     </fieldset>
+     <div class="tools" id="edObjCarry">
+      <strong id="edObjAnchor">原路徑</strong>
+      <button id="edObjGiveM">交給真</button><button id="edObjGiveS">交給桑德拉</button>
+      <button id="edObjRelease">在此放下</button><button id="edObjPath">回原路徑</button>
+      <label><input type="checkbox" id="edObjTurn">跟著轉身</label>
+     </div>
      <div class="tools">
-      <label>偏移 X<input id="edObjdx" type="number" min="-480" max="480"></label>
+      <label><span id="edObjCoord">原路徑偏移</span> X<input id="edObjdx" type="number" min="-480" max="480"></label>
       <label>Y<input id="edObjdy" type="number" min="-240" max="240"></label>
       <label>倍率<input id="edObjscale" type="number" min=".25" max="4" step=".05"></label>
-      <label>角度<input id="edObjangle" type="number" min="-360" max="360"></label>
-      <label><input type="checkbox" id="edObjflip">翻轉</label>
      </div>
      <div class="tools">
       <select id="edObjcell" aria-label="物件動畫"></select>
@@ -577,7 +596,7 @@ body.directing{background:#f4f1e7;color:#263e36}
       <button id="edObjDefault">從此刻回原樣</button><button id="edObjRestore">還原整件</button>
      </div>
      <div class="tools" id="edObjPins"></div>
-     <p>展開時只選原物件。重疊時用清單挑選，收起後可拖角色。家具與角色、桌上物各自移動。</p>
+     <p>旋轉與翻轉直接記錄。交給角色會從此刻開始跟隨，收起面板可拖角色。物件重疊時請用清單選取。</p>
     </fieldset>
    </details>
    <details id="edInk">
@@ -638,13 +657,20 @@ body.directing{background:#f4f1e7;color:#263e36}
      <label>X<input id="edPX" type="number" value="240" min="-480" max="480"></label>
      <label>Y<input id="edPY" type="number" value="164" min="-240" max="240"></label>
      <label>倍率<input id="edSize" type="number" min="0.25" max="4" step="0.01" value="1"></label>
-     <label>角度<input id="edAngle" type="number" min="-360" max="360" step="1" value="0">°</label>
      <select id="edCell" aria-label="圖格"></select>
-     <label><input type="checkbox" id="edMirror">翻轉</label>
      <label><input type="checkbox" id="edGrip">手部定位</label>
      <label><input type="checkbox" id="edTurn">跟著轉身</label>
      <label><input type="checkbox" id="edHide">隱藏原演出的同圖素</label>
     </div>
+    <fieldset class="tools orientation" id="edPropRotate">
+      <button id="edPropLeft" aria-label="左轉十五度">↶ 15°</button>
+      <label>旋轉<input id="edAngle" type="number" min="-360" max="360" step="1" value="0">°</label>
+      <button id="edPropRight" aria-label="右轉十五度">↷ 15°</button>
+      <input type="range" id="edPropSlider" min="-360" max="360" step="1" value="0" aria-label="拖動旋轉">
+      <button id="edPropZero">歸零</button>
+      <button id="edMirror" aria-pressed="false">水平翻轉</button>
+      <button id="edMirrorY" aria-pressed="false">垂直翻轉</button>
+     </fieldset>
     <div id="edPropTrack" hidden>
      <div class="line"><strong>道具動作</strong><span id="edPropNow"></span></div>
      <div class="tools" id="edPins" role="group" aria-label="道具定位點"></div>
@@ -657,7 +683,7 @@ body.directing{background:#f4f1e7;color:#263e36}
       <button id="edGiveM">交給真</button><button id="edGiveS">交給桑德拉</button>
       <button id="edRelease">在此放下</button>
      </div>
-     <p>按 ◆ 回到定位點。交給角色時，從上個點移到手邊。放下後道具留在原地。待機只延後這件道具的移動，可選循環或單格。</p>
+     <p>旋轉與翻轉直接記錄。按 ◆ 回到定位點。交給角色時，從上個點移到手邊。放下後道具留在原地。待機只延後這件道具的移動，可選循環或單格。</p>
     </div>
     <div class="tools" id="edFaceTools" hidden>
      <select id="edWho" aria-label="表情角色"><option value="makoto">真</option><option value="Sandra">桑德拉</option></select>
@@ -3511,7 +3537,7 @@ function storyStroke(key,points){
  else if(key!=='rescue')ctx.stroke()
 }
 
-// E2.5 uses the existing reel's actor calls. The exported offsets are relative
+// E2.6 uses the existing reel's actor calls. The exported offsets are relative
 // to that performance, in original canvas pixels, never screen coordinates.
 function createEditor(){
  const catalog=directionCatalog()
@@ -3530,14 +3556,15 @@ function createEditor(){
  const e21Key='island-direction.e2.1.'+version
  const e22Key='island-direction.e2.2.'+version
  const e24Key='island-direction.e2.4.'+version
- const storageKey='island-direction.e2.5.'+version
- const pack=changes=>JSON.stringify({format:'days-island-editor',schema:6,baseVersion:version,changes})
+ const e25Key='island-direction.e2.5.'+version
+ const storageKey='island-direction.e2.6.'+version
+ const pack=changes=>JSON.stringify({format:'days-island-editor',schema:7,baseVersion:version,changes})
  const sort=(a,b)=>ids.indexOf(a.scene)-ids.indexOf(b.scene)||a.time-b.time||
   Number(isWait(b))-Number(isWait(a))||(a.actor||'').localeCompare(b.actor||'')
  const seconds=t=>Number.isFinite(t)&&t>=0&&edRound(t)===t
  function unpack(raw){
   const data=JSON.parse(raw)
-  if(data?.format!=='days-island-editor'||![1,2,3,4,5,6].includes(data.schema)||data.baseVersion!==version||
+  if(data?.format!=='days-island-editor'||![1,2,3,4,5,6,7].includes(data.schema)||data.baseVersion!==version||
      !Array.isArray(data.changes)||data.changes.length>5000)throw Error('版本或格式不符')
   const seen=new Set()
   const rows=data.changes.map(row=>{
@@ -3689,8 +3716,8 @@ function createEditor(){
    const f=a.cell<0?Math.floor(edRound(stamp()-r.time)*5)%framesOf(a.asset):a.cell
    ctx.save()
    ctx.resetTransform();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
-   ctx.translate(x,y);ctx.rotate(angle*Math.PI/180)
-   ctx.scale(flip?-scale:scale,scale)
+   ctx.translate(x,y);ctx.rotate((rotationPreview?.kind==='Prop'&&cueKey(r)===activeCue?rotationPreview.angle:angle)*Math.PI/180)
+   ctx.scale(flip?-scale:scale,a.flipY?-scale:scale)
    normalDraw.call(ctx,img,f*w,0,w,h,-w/2,-h/2,w,h)
    ctx.restore()
    boxes.push({r,x,y,w:w*scale,h:h*scale,angle})
@@ -4128,14 +4155,14 @@ function createEditor(){
   // A layer's initial state is its first key. Later keys are full snapshots,
  // in output seconds. All poses can be reconstructed on a backwards seek.
  function propKey(k){
-  const {asset,time,x,y,scale,flip,cell,follow,angle=0,mode='smooth',wait=0,grip=false,turn=false}=k
+  const {asset,time,x,y,scale,flip,flipY=false,cell,follow,angle=0,mode='smooth',wait=0,grip=false,turn=false}=k
   if(!assets.includes(asset)||!seconds(time)||!integer(x,-480,480)||!integer(y,-240,240)||
      typeof scale!=='number'||!(scale>=.25&&scale<=4&&Math.round(scale*100)/100===scale)||
      !integer(cell,-1,framesOf(asset)-1)||!integer(angle,-360,360)||
      typeof mode!=='string'||!Object.hasOwn(curves,mode)||!seconds(wait)||wait>60||
-     !['screen',...actors].includes(follow)||[flip,grip,turn].some(v=>typeof v!=='boolean')||
+     !['screen',...actors].includes(follow)||[flip,flipY,grip,turn].some(v=>typeof v!=='boolean')||
      follow==='screen'&&(grip||turn))throw Error('請檢查道具座標、角度、倍率與待機秒數。')
-  return {time,asset,x,y,scale,flip,cell,follow,angle,mode,wait,grip,turn}
+  return {time,asset,x,y,scale,flip,flipY,cell,follow,angle,mode,wait,grip,turn}
  }
  function propLayer(row){
   const {layer,hide,keys=[]}=row
@@ -4249,10 +4276,10 @@ function createEditor(){
  }
  function propFields(k){
   put('Asset',k.asset);assetTile()
-  put('Cell',k.cell);put('Size',k.scale);put('Angle',k.angle)
+  put('Cell',k.cell);put('Size',k.scale);setRotation('Prop',k,origin(k).sign)
   put('Follow',k.follow);put('PX',k.x);put('PY',k.y)
   put('Curve',k.mode);put('Rest',k.wait)
-  el('edMirror').checked=k.flip;el('edGrip').checked=k.grip;el('edTurn').checked=k.turn
+  el('edGrip').checked=k.grip;el('edTurn').checked=k.turn
   followFields()
  }
  function followFields(){
@@ -4264,8 +4291,9 @@ function createEditor(){
   textAt('edCoord',fixed?'位置':el('edGrip').checked?'手部偏移':'腳底偏移')
  }
  function readProp(t){
-  return {time:t,asset:value('Asset'),x:num('PX'),y:num('PY'),scale:num('Size'),angle:num('Angle'),
-   cell:Number(value('Cell')),mode:value('Curve'),wait:num('Rest'),flip:el('edMirror').checked,
+  const sign=rotationSign('Prop')
+  return {time:t,asset:value('Asset'),x:num('PX'),y:num('PY'),scale:num('Size'),angle:num('Angle')*sign,
+   cell:Number(value('Cell')),mode:value('Curve'),wait:num('Rest'),flip:mirrored('edMirror')!==(sign<0),flipY:mirrored('edMirrorY'),
    follow:value('Follow'),turn:el('edTurn').checked,grip:el('edGrip').checked}
  }
  let shownProp=null,shownTime=null
@@ -4275,8 +4303,10 @@ function createEditor(){
   if(!force&&shownProp===r&&shownTime===t)return
   shownTime=t;shownProp=r
   el('edPropTrack').hidden=!r
+  el('edPropRotate').hidden=!r
   if(!r)return
   const inside=t>=r.time&&t<r.end
+  el('edPropRotate').disabled=before||!inside
   propFields(propAt(r,limit(t,r.time,r.end)))
   textAt('edPropNow',inside?t.toFixed(2)+' 秒 · '+(propPath(r).some(k=>k.time===t)?'已定位':'可新增定位'):'目前在道具時段外')
   const bar=el('edPins')
@@ -4397,13 +4427,16 @@ function createEditor(){
  }
  const sourceKeys=new Set([...sourceNames.values(),...Object.keys(drawings)])
  const isSource=r=>r.kind==='source'
- const sourceDefault={dx:0,dy:0,scale:1,angle:0,flip:false,hidden:false,asset:null,cell:-2,mode:'smooth'}
+ const sourceDefault={dx:0,dy:0,scale:1,angle:0,flip:false,flipY:false,follow:'original',turn:false,hidden:false,asset:null,cell:-2,mode:'smooth'}
  const sourceName=slot=>{
   const [key,n]=slot.split(':')
   return (furniture[key]?.[0]||drawings[key]||titleOf(key))+' '+n
  }
  function readSource(row,seen){
   const {kind,scene,slot,time,dx,dy,scale,angle,flip,hidden,asset,cell,mode}=row
+  const {flipY=false,follow='original',turn=false}=row
+  if(typeof flipY!=='boolean'||typeof turn!=='boolean'||!['original','screen',...actors].includes(follow)||
+     turn&&!actors.includes(follow))throw Error('跟隨設定無效')
   const id=[scene,slot,time].join('/')
   if(typeof slot!=='string'||!/^\w+:[1-9]\d{0,3}$/.test(slot)||seen.has(id))throw Error('原物件識別碼無效')
   const key=slot.split(':')[0],image=asset||key
@@ -4413,7 +4446,7 @@ function createEditor(){
     !integer(cell,-2,assets.includes(image)?framesOf(image)-1:-2)||
     typeof mode!=='string'||!Object.hasOwn(curves,mode))throw Error('原物件設定無效')
   seen.add(id)
-  return {kind,scene,slot,time,dx,dy,scale,angle,flip,hidden,asset,cell,mode}
+  return {kind,scene,slot,time,dx,dy,scale,angle,flip,flipY,follow,turn,hidden,asset,cell,mode}
  }
  const sourceTracks=new Map(),originals=new Map(),instances=new Map()
  let preferSelected=false,chosen='',menuSignature='',fieldSignature='',tracking=false
@@ -4424,18 +4457,41 @@ function createEditor(){
    sourceTracks.get(r.slot).push(r)
   }
  }
- function sourceState(slot,t=stamp()){
+ const sourceAnchor=r=>r.follow==='original'?'原路徑':r.follow==='screen'?'舞台位置':'跟隨'+names[actors.indexOf(r.follow)]
+ function sourceOrigin(k,center){
+  if(k.follow==='original')return {x:center.x,y:center.y,sign:1,visible:true}
+  return origin({...k,grip:true})
+ }
+ function sourceState(slot,t=stamp(),center=originals.get(slot)?.center){
   const path=sourceTracks.get(slot)||[]
   const i=path.findLastIndex(r=>r.time<=t)
   if(i<0)return sourceDefault
   const a=path[i],b=path[i+1]
-  if(!b||t===a.time||b.mode==='fixed')return a
+  if(t===a.time)return a
+  if(!b||b.mode==='fixed')return a.mode==='fixed'?{...a,mode:'smooth'}:a
   const start=clock.at(a.time).source,d=clock.at(b.time).source-start
   const u=curves[b.mode][1](d>0?limit((clock.at(t).source-start)/d,0,1):(t-a.time)/(b.time-a.time))
   const mix=k=>a[k]+(b[k]-a[k])*u
+  if(center&&(a.follow!==b.follow||a.turn!==b.turn)){
+   // Interpolate in stage space, then return offsets in the active anchor.
+   const p=sourceOrigin(a,center),q=sourceOrigin(b,center)
+   if(!q.visible)return a
+   const dx=(q.x+b.dx*q.sign-p.x)*p.sign,dy=q.y+b.dy-p.y
+   return {...a,dx:limit(Math.round(a.dx+(dx-a.dx)*u),-480,480),
+    dy:limit(Math.round(a.dy+(dy-a.dy)*u),-240,240),scale:edRound(mix('scale')),
+    angle:Math.round(a.angle+(b.angle*q.sign*p.sign-a.angle)*u)}
+  }
   return {...a,dx:Math.round(mix('dx')),dy:Math.round(mix('dy')),angle:Math.round(mix('angle')),scale:edRound(mix('scale'))}
  }
+ // A prop can be drawn before either actor in the original scene. Defer
+ // carried artwork until both poses for THIS frame have been resolved.
+ const carried=[]
+ function paintCarried(){
+  for(const draw of carried)draw()
+  carried.length=0
+ }
  function startSources(){
+  carried.length=0
   originals.clear();instances.clear()
   tracking=!before&&(sourcePanel.open||sourceTracks.size>0)
  }
@@ -4460,24 +4516,48 @@ function createEditor(){
  resolve.boot=(rect,draw)=>tracking?drawSource(nextSlot('boot'),rect,draw):draw()
  function drawSource(slot,[x,y,w,h],draw,primary=true,sx=0){
   const m=ctx.getTransform(),center=m.transformPoint({x,y})
-  const row=drag?.source===slot?drag.patch:sourceState(slot)
-  const X=center.x+row.dx,Y=center.y+row.dy
+  const path=sourceTracks.get(slot)
+  if(path){
+   const i=path.findLastIndex(k=>k.time<=stamp())
+   const next=path[i+1]
+   if(i>=0&&(path[i].follow!=='original'||(next&&next.follow!=='original'&&next.mode!=='fixed'&&stamp()>path[i].time))){
+    const alpha=ctx.globalAlpha
+    carried.push(()=>{
+     ctx.save()
+     try{
+      ctx.setTransform(m);ctx.globalAlpha=alpha
+      drawObject(slot,x,y,w,h,draw,primary,sx,m,center)
+     }finally{ctx.restore()}
+    })
+    return
+   }
+  }
+  drawObject(slot,x,y,w,h,draw,primary,sx,m,center)
+ }
+ function drawObject(slot,x,y,w,h,draw,primary,sx,m,center){
+  const row=drag?.source===slot?drag.patch:sourceState(slot,stamp(),center)
+  const o=sourceOrigin(row,center)
+  if(!o.visible)return
+  const X=o.x+row.dx*o.sign,Y=o.y+row.dy
+  const flip=row.flip!==(o.sign<0)
+  const angle=rotationPreview?.kind==='Obj'&&chosen===slot?rotationPreview.angle:row.angle*o.sign
   const key=slot.split(':')[0],img=row.asset||key
   const replace=row.asset!==null||row.cell!==-2
   let W=w,H=h
   if(replace){W=widthOf(img);H=art[img].height}
-  const a=row.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+  const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
   if(primary&&sourcePanel.open&&!playing){
-   const width=row.scale*(Math.abs(m.a*c-m.b*s)*W+Math.abs(m.c*c-m.d*s)*H)
-   const height=row.scale*(Math.abs(m.a*s+m.b*c)*W+Math.abs(m.c*s+m.d*c)*H)
-   originals.set(slot,{X,Y,width,height,row})
+   const hSign=flip?-1:1,vSign=row.flipY?-1:1
+   const width=row.scale*(Math.abs(m.a*c*hSign-m.b*s*vSign)*W+Math.abs(m.c*c*hSign-m.d*s*vSign)*H)
+   const height=row.scale*(Math.abs(m.a*s*hSign+m.b*c*vSign)*W+Math.abs(m.c*s*hSign+m.d*c*vSign)*H)
+   originals.set(slot,{X,Y,width,height,row,center})
   }
   if(row.hidden||replace&&!primary)return
-  if(!replace&&!row.dx&&!row.dy&&!row.angle&&!row.flip&&row.scale===1)return draw()
+  if(row.follow==='original'&&!replace&&!row.dx&&!row.dy&&!angle&&!flip&&!row.flipY&&row.scale===1)return draw()
   ctx.save()
   try{
    ctx.resetTransform()
-   ctx.translate(X,Y);ctx.rotate(a);ctx.scale(row.flip?-row.scale:row.scale,row.scale)
+   ctx.translate(X,Y);ctx.rotate(a);ctx.scale(flip?-row.scale:row.scale,row.flipY?-row.scale:row.scale)
    ctx.transform(m.a,m.b,m.c,m.d,0,0)
    if(replace){
     const count=framesOf(img)
@@ -4515,7 +4595,7 @@ function createEditor(){
   if(!chosen){textAt('edObjectTip','此刻沒有可編輯的原物件，請移到物件出現的時間。');return}
   const row=box?.row||sourceState(chosen)
   const path=sourceTracks.get(chosen)||[]
-  const hasPins=path.some(r=>r.time>0)
+  const hasPins=path.some(r=>r.time>0||r.follow!=='original')
   if(hasPins)sourceMode.value='pin'
   const pin=sourceMode.value==='pin'
   const target=pin?stamp():0
@@ -4527,11 +4607,20 @@ function createEditor(){
    Object.assign(sourceBox.style,{left:pct((X-width/2-left)*zoom/480),top:pct((Y-height/2-top)*zoom/240),
     width:pct(width*zoom/480),height:pct(height*zoom/240)})
   }
-  const fieldKey=JSON.stringify([chosen,state,pin,path.map(r=>r.time)])
+  const sign=origin(state).sign
+  const holding=actors.includes(state.follow)
+  textAt('edObjAnchor',sourceAnchor(state))
+  textAt('edObjCoord',holding?'手部偏移':state.follow==='screen'?'舞台位置':'原路徑偏移')
+  for(const id of ['edObjGiveM','edObjGiveS'])el(id).disabled=!box||row.hidden
+  el('edObjRelease').disabled=!box||!holding
+  el('edObjPath').disabled=state.follow==='original'
+  el('edObjTurn').disabled=!holding
+  const fieldKey=JSON.stringify([chosen,state,pin,sign,path.map(r=>r.time)])
   if(fieldKey!==fieldSignature){
    fieldSignature=fieldKey
-   for(const k of ['dx','dy','scale','angle','mode'])put('Obj'+k,state[k])
-   el('edObjflip').checked=state.flip
+   for(const k of ['dx','dy','scale','mode'])put('Obj'+k,state[k])
+   setRotation('Obj',state,sign)
+   el('edObjTurn').checked=state.turn
    const asset=state.asset||chosen.split(':')[0],cell=el('edObjcell')
    cell.replaceChildren(new Option(state.asset?'首格':'跟隨原動畫',-2))
    if(assets.includes(asset)){
@@ -4551,13 +4640,15 @@ function createEditor(){
   el('edObjDelete').disabled=!path.some(k=>k.time===target)
   el('edObjmode').disabled=!pin
   textAt('edObjectTip',!box?'此刻未入鏡，可用下方時間點回到修改處。':row.hidden?'物件已隱藏，虛線框標示原位置。':
+   holding?'手持中，可直接拖曳對齊手部。物件與角色同時入鏡時顯示。':
+   state.follow==='screen'?'已放下，物件停在舞台座標。按「回原路徑」接回原本的動作。':
    pin?'從此刻記錄偏移。兩點間沿原路徑補間，圖素與隱藏在定位點切換。':
     '拖曳或按方向鍵微調本幕整段。只改這一件，保留原動作與出場時間。')
  }
  function sourceEdit(fields){
   if(!chosen||before||drag||playing)return
   const time=sourceMode.value==='pin'?stamp():0
-  const row={...sourceState(chosen,time),...fields,kind:'source',scene:scene.id,slot:chosen,time}
+  const row={...(time===stamp()&&originals.get(chosen)?.row||sourceState(chosen,time)),...fields,kind:'source',scene:scene.id,slot:chosen,time}
   try{readSource(row,new Set())}catch{notice('請確認偏移、倍率、角度及圖格。');return}
   commit([...changes.filter(r=>!isSource(r)||r.scene!==scene.id||r.slot!==chosen||r.time!==time),row])
  }
@@ -4573,7 +4664,7 @@ function createEditor(){
  }
  function moveSource(e){
   const {base,x,y,scale}=drag
-  drag.patch={...base,dx:limit(base.dx+Math.round((e.clientX-x)*scale),-480,480),
+  drag.patch={...base,dx:limit(base.dx+Math.round((e.clientX-x)*scale)*origin(base).sign,-480,480),
    dy:limit(base.dy+Math.round((e.clientY-y)*scale),-240,240)}
   paint()
  }
@@ -4589,18 +4680,97 @@ function createEditor(){
  sourceMenu.onchange=()=>{chooseSource(sourceMenu.value);preferSelected=true;paint()}
  sourceMode.onchange=()=>paint()
  el('edObjSave').onclick=()=>sourceEdit({dx:num('Objdx'),dy:num('Objdy'),scale:num('Objscale'),
-  angle:num('Objangle'),flip:el('edObjflip').checked,cell:Number(value('Objcell')),mode:value('Objmode')})
+  angle:num('Objangle')*rotationSign('Obj'),flip:mirrored('edObjflip')!==(rotationSign('Obj')<0),
+  flipY:mirrored('edObjflipY'),cell:Number(value('Objcell')),mode:value('Objmode')})
  el('edObjHide').onclick=()=>sourceEdit({hidden:!sourceState(chosen,sourceMode.value==='pin'?stamp():0).hidden})
  el('edObjPick').onclick=()=>openLibrary('source')
  el('edObjDefault').onclick=()=>{sourceMode.value='pin';sourceEdit({...sourceDefault,mode:'fixed'})}
  el('edObjRestore').onclick=()=>commit(changes.filter(r=>!isSource(r)||r.scene!==scene.id||r.slot!==chosen))
  el('edObjDelete').onclick=()=>commit(changes.filter(r=>!isSource(r)||r.scene!==scene.id||r.slot!==chosen||
   r.time!==(sourceMode.value==='pin'?stamp():0)))
+ // Give/release always takes effect at the playhead, never retroactively.
+ function giveSource(follow,keep=false){
+  const box=originals.get(chosen)
+  if(!box||before||drag||playing)return
+  const {X,Y,row,center}=box,take=actors.includes(follow)
+  const turn=take&&(keep?el('edObjTurn').checked:true)
+  const p=sourceOrigin(row,center),q=sourceOrigin({follow,turn},center)
+  if(!q.visible){notice('這個時間點角色尚未入鏡，請先選擇其他時間。');return}
+  sourceMode.value='pin'
+  const snap=take&&!keep||follow==='original'
+  const dx=snap?0:Math.round((X-q.x)*q.sign),dy=snap?0:Math.round(Y-q.y)
+  sourceEdit({follow,turn,dx,dy,flip:row.flip!==(p.sign!==q.sign),angle:row.angle*p.sign*q.sign,
+   mode:'fixed'})
+ }
+ el('edObjGiveM').onclick=()=>giveSource('makoto')
+ el('edObjGiveS').onclick=()=>giveSource('Sandra')
+ el('edObjRelease').onclick=()=>giveSource('screen')
+ el('edObjTurn').onchange=()=>giveSource(sourceState(chosen).follow,true)
+ el('edObjPath').onclick=()=>{
+  const row=sourceState(chosen)
+  if(originals.has(chosen))giveSource('original')
+  else{
+   sourceMode.value='pin'
+   sourceEdit({follow:'original',turn:false,dx:0,dy:0,mode:'fixed',angle:row.angle,flip:row.flip})
+  }
+ }
+
+  // Both kinds of objects expose the angle and flips in the current facing.
+ // Preview on input, then commit once on change so one undo cancels a drag.
+ let rotationPreview=null
+ const mirrored=id=>el(id).getAttribute('aria-pressed')==='true'
+ const rotationSign=kind=>kind==='Obj'?origin(sourceState(chosen)).sign:
+  origin({follow:value('Follow'),turn:el('edTurn').checked}).sign
+ function setRotation(kind,k,sign){
+  const src=kind==='Obj',id=src?'edObjflip':'edMirror'
+  put(src?'Objangle':'Angle',k.angle*sign)
+  put(kind+'Slider',k.angle*sign)
+  press(el(id),k.flip!==(sign<0))
+  press(el(id+'Y'),k.flipY)
+ }
+ function wireRotation(kind){
+  const src=kind==='Obj',input=el(src?'edObjangle':'edAngle'),slider=el('ed'+kind+'Slider')
+  const save=()=>src?el('edObjSave').click():recordProp()
+  const renderAt=angle=>{
+   if(before||drag||playing||!integer(angle,-360,360))return
+   if(!src&&!selectedProp())return
+   rotationPreview={kind,angle}
+   try{render();outlineProp()}finally{rotationPreview=null}
+  }
+  slider.oninput=()=>{
+   input.value=slider.value
+   renderAt(slider.valueAsNumber)
+  }
+  input.oninput=()=>{
+   if(input.validity.valid&&input.value!==''){
+    slider.value=input.value
+    renderAt(input.valueAsNumber)
+   }
+  }
+  input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
+  input.onchange=slider.onchange=save
+  for(const [id,step] of [['Left',-15],['Right',15],['Zero',0]]){
+   el('ed'+kind+id).onclick=()=>{
+    let n=step?(input.valueAsNumber||0)+step:0
+    if(n>360)n-=360
+    if(n< -360)n+=360
+    input.value=slider.value=n
+    save()
+   }
+  }
+  const mirror=src?'edObjflip':'edMirror'
+  for(const id of [mirror,mirror+'Y'])el(id).onclick=()=>{
+   press(el(id),!mirrored(id))
+   save()
+  }
+ }
+ wireRotation('Obj')
+ wireRotation('Prop')
 
  try{
   storage=window.localStorage
   saved=storage.getItem(storageKey)
-  const raw=saved??storage.getItem(e24Key)??storage.getItem(e22Key)??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
+  const raw=saved??storage.getItem(e25Key)??storage.getItem(e24Key)??storage.getItem(e22Key)??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
   if(raw!==null)changes=unpack(raw)
   status(raw===null?'草稿只存於此瀏覽器':'已載入本機草稿')
  }catch{
@@ -4988,6 +5158,7 @@ function createEditor(){
     preview={scene:scene.sample,time:source}
     draw({stage:'trail',route:scene.sample.route||'woods',t:source,airTime:source,style:0,legacy:resolve})
    }else draw({study:'collection',t:source,editor:{scene,resolve,finish(){}}})
+   paintCarried()
   }finally{
    preview=prior
    activeDirection=null
@@ -5141,7 +5312,7 @@ function createEditor(){
     labels[row.pose],row.still!==null?'第 '+(row.still+1)+' 格':row.rate!==1?row.rate+' 倍':''].filter(Boolean)
    if(row.kind){
     line.classList.add(row.kind)
-    label.textContent=isSource(row)?sourceName(row.slot)+' · '+(row.hidden?'隱藏':(row.asset?titleOf(row.asset)+' ':'')+'偏移 '+row.dx+', '+row.dy):
+    label.textContent=isSource(row)?sourceName(row.slot)+' · '+sourceAnchor(row)+' · '+(row.hidden?'隱藏':(row.asset?titleOf(row.asset)+' ':'')+'偏移 '+row.dx+', '+row.dy):
      isWait(row)?(names[i]||'兩人')+' · 待機 '+row.duration+' 秒':cueTitle(row)+' 至 '+row.end+' 秒'
    }else label.textContent=(row.to?'◆ '+row.to.x+', '+row.to.y+'　':'')+names[i]+'　'+(details.join(' · ')||'恢復原演出')
    line.append(label)
@@ -5267,7 +5438,7 @@ function createEditor(){
   retime()
   el('edReturn').href='?story=collection&scene='+id+'#cabin'
   for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
-  document.title='日子小島 · 演出編輯器 E2.5｜'+scene.title
+  document.title='日子小島 · 演出編輯器 E2.6｜'+scene.title
   select(pos?.selected??1);compare(false)
   if(location.protocol!=='file:')history.replaceState(null,'','?story=editor&scene='+encodeURIComponent(id)+'#cabin')
  }
@@ -5361,8 +5532,8 @@ function createEditor(){
   e.preventDefault()
   const a=cast[selected],step=e.shiftKey?5:1
   if(sourcePanel.open){
-   const v=sourceState(chosen)
-   return sourceEdit({dx:limit(v.dx+step*d[0],-480,480),dy:limit(v.dy+step*d[1],-240,240)})
+   const v=originals.get(chosen)?.row||sourceState(chosen)
+   return sourceEdit({dx:limit(v.dx+step*d[0]*origin(v).sign,-480,480),dy:limit(v.dy+step*d[1],-240,240)})
   }
   edit(move(a.x+step*d[0],a.y+step*d[1]))
  })
@@ -5376,7 +5547,7 @@ function createEditor(){
  el('edDownload').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([pack(changes)],{type:'application/json'}))
-  a.download='island-E2.5-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
+  a.download='island-E2.6-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
@@ -5394,7 +5565,7 @@ function createEditor(){
    const first=next[0]
    if(first){open(first.scene);select(Math.max(0,actors.indexOf(first.actor)));seek(first.time)}
    notice('已載入 '+propCount(next)+' 個修改點。')
-  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.5 修改檔。原草稿已保留。')}
+  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.6 修改檔。原草稿已保留。')}
  }
  for(const id of pinned){
   const s=catalog.get(id)
