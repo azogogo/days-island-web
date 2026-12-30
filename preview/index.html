@@ -356,6 +356,48 @@ body.directing{background:#f4f1e7;color:#263e36}
 #studio #stage.picking{cursor:crosshair}
 #studio .lane button.ink{background:#ffe1cd;border-left-color:#bb7146;color:#803716}
 @media(max-width:760px){#edInk{padding:8px}}
+/* Prop library */
+#edLibrary{color:#263e36;background:#fffdf6;border:1px solid #b6bca9;border-radius:16px;padding:20px;
+ width:min(740px,96vw);max-width:96vw;max-height:91dvh;box-shadow:0 16px 60px #12332a40}
+#edLibrary::backdrop{background:#132e29a1}
+#edLibrary h2{font:700 22px/1.4 serif;color:var(--pine);margin:0}
+#edLibrary p{font-size:14px;margin:6px 0 12px;color:var(--muted)}
+#edLibrary #edFind{flex:auto;min-width:0}
+#edLibrary #edTabs{margin:12px 0;gap:5px}
+#edLibrary #edTabs button{border-radius:18px;min-height:32px;padding:4px 11px;font-size:13px}
+#edShelf{display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));
+ grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain;height:min(47dvh,440px);padding:3px}
+#edShelf>div{position:relative}
+#edShelf button[data-asset]{display:grid;gap:3px;width:100%;padding:5px;font-size:14px}
+#edShelf button span{display:grid;place-items:center;height:72px;border-radius:5px;background:#f3eedc}
+#edShelf button:hover span{background:#e6efe4}
+#edShelf canvas{image-rendering:pixelated;max-width:88%;max-height:62px;object-fit:contain;min-width:38px}
+#edShelf small{color:var(--muted);font-size:12px;font-weight:400}
+#edShelf button[aria-pressed]{position:absolute;top:3px;right:3px;width:30px;min-height:30px;padding:1px;border:0;
+ font-size:19px;background:#fffdf6dc;color:#715a29}
+#edShelf button[aria-pressed=true]{color:#ab6100}
+#studio #edBrowse{background:#fff3d7;color:#764618;border-color:#d9bc80}
+@media(max-width:600px){
+ #edLibrary{padding:12px}
+ #edLibrary #edTabs button{padding:4px 9px}
+ #edShelf{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+}
+#edPropTrack{border-radius:10px;background:#f5f1e5;padding:10px 12px}
+#edPropTrack .tools{margin:8px 0}
+#edPropTrack p{margin:0}
+#edPins{max-height:90px;overflow:auto;padding:3px}
+#studio #edPins button{font-size:12px;padding:4px 7px;min-height:29px;font-variant-numeric:tabular-nums}
+#studio #edPropTools label,#studio #edPropTrack label{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px}
+#studio #edPropTools input[type=number],#studio #edRest{width:70px;padding:5px}
+#edCoord{font-size:13px;color:var(--muted)}
+#studio .lane button.propCue{background:#f6ebc5;color:#644822;border-left-color:#aa761c}
+#studio .lane button.propPin{background:#f6ebc5;color:#905b17;transform:translateX(-50%);font-size:14px;
+ padding:0;width:15px;border:none;text-align:center;z-index:1}
+#studio .lane button.propPin:hover{background:#fff5d9;color:#205748}
+#studio .lane button.propPin{touch-action:none;cursor:ew-resize}
+#edShelf [data-asset^="fx_"] span{background:#556969}
+#edPropOutline{position:absolute;border:1.5px dashed #ffdb83;border-radius:4px;
+ box-shadow:0 0 0 1px #563611bb;pointer-events:none}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -402,7 +444,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 <button id="priorScene">上一幕</button><button id="nextScene">下一幕</button>
 <button id="cueMode" aria-pressed="false">逐句</button>
 <button id="foley" aria-pressed="false">音效</button>
-<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.3</a>
+<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.4</a>
 <button id="linkScene">複製本幕連結</button>
 </div>
 </div>
@@ -471,7 +513,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 </main><div id="studio" hidden>
  <div class="mast">
   <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#c77039" d="M28 1h6v12h-6z"/><path fill="#286153" d="M16 0h4v4h5v4h5v4h4v4h2v3h-5v13H5V19H0v-3h2v-4h4V8h5V4h5z"/><path fill="#ffdc90" d="M10 18h6v6h-6zm10 0h7v14h-7z"/></svg>
-   <strong>日子小島</strong><span>演出編輯器</span><b>E2.3</b>
+   <strong>日子小島</strong><span>演出編輯器</span><b>E2.4</b>
   </div>
   <div class="actions">
    <button id="edImport">匯入</button><input type="file" id="edFile" accept=".json" hidden>
@@ -516,9 +558,17 @@ body.directing{background:#f4f1e7;color:#263e36}
      </div>
     </fieldset>
    </details>
+   <dialog id="edLibrary" aria-labelledby="edLibTitle">
+    <div class="line"><h2 id="edLibTitle">道具圖鑑</h2><button id="edCloseLibrary">關閉 ✕</button></div>
+    <p id="edLibraryNote" role="status"></p>
+    <div class="stack"><input id="edFind" type="search" placeholder="搜尋名稱，例如書、杯子、白氣" aria-label="搜尋圖素"><small id="edFound"></small></div>
+    <div id="edTabs" class="tools" role="group" aria-label="圖素分類"></div>
+    <div id="edShelf"></div>
+   </dialog>
    <div class="transport">
     <button id="edPlay" class="accent">▶ 播放</button>
     <button id="edStart">回開頭</button><button id="edSlow" aria-pressed="false">半速</button>
+    <button id="edBrowse">＋ 道具圖鑑</button>
     <output id="edTime" for="edSeek"></output>
    </div>
    <div class="rail"><input type="range" id="edSeek" aria-label="演出時間" step="0.01" min="0"><div id="edMarks"></div></div>
@@ -536,6 +586,52 @@ body.directing{background:#f4f1e7;color:#263e36}
     <label><input id="edAt" type="number" min="0" step="0.01" aria-label="指定秒數">秒</label>
     <small>30 格／秒</small>
    </div>
+   <details id="edLayers">
+    <summary>道具、特效、表情與對白</summary>
+    <div class="tools">
+     <select id="edCue" aria-label="新增或調整演出"></select>
+     <button id="edNew">新增圖層</button>
+    </div>
+    <div class="tools" id="edPropTools">
+     <select id="edAsset" aria-label="選擇圖素"></select><span id="edTile"></span><button id="edPick">圖鑑選圖</button>
+     <select id="edLayer" aria-label="層次"><option value="front">角色前方</option><option value="back">角色後方</option></select>
+     <select id="edFollow" aria-label="錨點"><option value="screen">舞台座標</option><option value="makoto">跟隨真</option><option value="Sandra">跟隨桑德拉</option></select>
+     <span id="edCoord">位置</span>
+     <label>X<input id="edPX" type="number" value="240" min="-480" max="480"></label>
+     <label>Y<input id="edPY" type="number" value="164" min="-240" max="240"></label>
+     <label>倍率<input id="edSize" type="number" min="0.25" max="4" step="0.01" value="1"></label>
+     <label>角度<input id="edAngle" type="number" min="-360" max="360" step="1" value="0">°</label>
+     <select id="edCell" aria-label="圖格"></select>
+     <label><input type="checkbox" id="edMirror">翻轉</label>
+     <label><input type="checkbox" id="edGrip">手部定位</label>
+     <label><input type="checkbox" id="edTurn">跟著轉身</label>
+     <label><input type="checkbox" id="edHide">隱藏原演出的同圖素</label>
+    </div>
+    <div id="edPropTrack" hidden>
+     <div class="line"><strong>道具動作</strong><span id="edPropNow"></span></div>
+     <div class="tools" id="edPins" role="group" aria-label="道具定位點"></div>
+     <div class="tools">
+      <label>到達方式<select id="edCurve"><option value="smooth">平滑</option><option value="linear">等速</option><option value="in">緩入</option><option value="out">緩出</option><option value="fixed">瞬移</option></select></label>
+      <label>到達後待機<input id="edRest" type="number" min="0" max="60" step="0.01" value="0">秒</label>
+      <button id="edPin" class="accent">記錄此刻</button><button id="edDeletePin">刪除此點</button>
+     </div>
+     <div class="tools">
+      <button id="edGiveM">交給真</button><button id="edGiveS">交給桑德拉</button>
+      <button id="edRelease">在此放下</button>
+     </div>
+     <p>按 ◆ 回到定位點。交給角色時，從上個點移到手邊。放下後道具留在原地。待機只延後這件道具的移動，可選循環或單格。</p>
+    </div>
+    <div class="tools" id="edFaceTools" hidden>
+     <select id="edWho" aria-label="表情角色"><option value="makoto">真</option><option value="Sandra">桑德拉</option></select>
+     <select id="edIcon" aria-label="表情"></select><span id="edFaceTile"></span>
+    </div>
+    <div class="tools">
+     <label>開始<input id="edFrom" type="number" min="0" step=".01"></label><button id="edIn">用當下</button>
+     <label>結束<input id="edTo" type="number" min="0" step=".01"></label><button id="edOut">用當下</button>
+     <button class="accent" id="edApply">套用</button>
+    </div>
+    <p id="edTip"></p>
+   </details>
    <div class="jump" id="edStops"></div>
    <div class="tools repeat">
     <button id="edA">設起點</button><button id="edB">設終點</button>
@@ -551,34 +647,6 @@ body.directing{background:#f4f1e7;color:#263e36}
     </div>
     <p>待機時留在原位，循環當下動作。後面的走位、對白與修改點一起延後。</p>
    </div>
-   <details id="edLayers">
-    <summary>道具、特效、表情與對白</summary>
-    <div class="tools">
-     <select id="edCue" aria-label="新增或調整演出"></select>
-     <button id="edNew">新增圖層</button>
-    </div>
-    <div class="tools" id="edPropTools">
-     <select id="edAsset" aria-label="選擇圖素"></select><span id="edTile"></span>
-     <select id="edLayer" aria-label="層次"><option value="front">角色前方</option><option value="back">角色後方</option></select>
-     <select id="edFollow" aria-label="錨點"><option value="screen">舞台座標</option><option value="makoto">跟隨真</option><option value="Sandra">跟隨桑德拉</option></select>
-     <label>X<input id="edPX" type="number" value="240" min="-480" max="480"></label>
-     <label>Y<input id="edPY" type="number" value="164" min="-240" max="240"></label>
-     <label>倍率<input id="edSize" type="number" min="0.25" max="4" step="0.25" value="1"></label>
-     <select id="edCell" aria-label="圖格"></select>
-     <label><input type="checkbox" id="edMirror">翻轉</label>
-     <label><input type="checkbox" id="edHide">隱藏原演出的同圖素</label>
-    </div>
-    <div class="tools" id="edFaceTools" hidden>
-     <select id="edWho" aria-label="表情角色"><option value="makoto">真</option><option value="Sandra">桑德拉</option></select>
-     <select id="edIcon" aria-label="表情"></select><span id="edFaceTile"></span>
-    </div>
-    <div class="tools">
-     <label>開始<input id="edFrom" type="number" min="0" step=".01"></label><button id="edIn">用當下</button>
-     <label>結束<input id="edTo" type="number" min="0" step=".01"></label><button id="edOut">用當下</button>
-     <button class="accent" id="edApply">套用</button>
-    </div>
-    <p id="edTip"></p>
-   </details>
   </section>
   <section class="inspect">
    <div class="line"><strong>角色調整</strong><span id="edPoint"></span></div>
@@ -3397,7 +3465,7 @@ function storyStroke(key,points){
  else if(key!=='rescue')ctx.stroke()
 }
 
-// E2.3 uses the existing reel's actor calls. The exported offsets are relative
+// E2.4 uses the existing reel's actor calls. The exported offsets are relative
 // to that performance, in original canvas pixels, never screen coordinates.
 function createEditor(){
  const catalog=directionCatalog()
@@ -3414,14 +3482,15 @@ function createEditor(){
  const version='76fa4c84f31b',oldKey='island-direction.e1.'+version
  const e2Key='island-direction.e2.'+version
  const e21Key='island-direction.e2.1.'+version
- const storageKey='island-direction.e2.2.'+version
- const pack=changes=>JSON.stringify({format:'days-island-editor',schema:4,baseVersion:version,changes})
+ const e22Key='island-direction.e2.2.'+version
+ const storageKey='island-direction.e2.4.'+version
+ const pack=changes=>JSON.stringify({format:'days-island-editor',schema:5,baseVersion:version,changes})
  const sort=(a,b)=>ids.indexOf(a.scene)-ids.indexOf(b.scene)||a.time-b.time||
   Number(isWait(b))-Number(isWait(a))||(a.actor||'').localeCompare(b.actor||'')
  const seconds=t=>Number.isFinite(t)&&t>=0&&edRound(t)===t
  function unpack(raw){
   const data=JSON.parse(raw)
-  if(data?.format!=='days-island-editor'||![1,2,3,4].includes(data.schema)||data.baseVersion!==version||
+  if(data?.format!=='days-island-editor'||![1,2,3,4,5].includes(data.schema)||data.baseVersion!==version||
      !Array.isArray(data.changes)||data.changes.length>5000)throw Error('版本或格式不符')
   const seen=new Set()
   const rows=data.changes.map(row=>{
@@ -3432,7 +3501,7 @@ function createEditor(){
     if((actor!=='both'&&i<0)||!seconds(duration)||duration<.03||duration>60)throw Error('待機設定無效')
     return {kind,scene,actor,time,duration}
    }
-   if(data.schema===4&&isInk(row))return readStroke(row)
+   if(data.schema>=4&&isInk(row))return readStroke(row)
    if(data.schema>=2&&kind)return parseLayer(row,seen)
    if(kind!==undefined||i<0||seen.has(id)||
       !Number.isInteger(dx)||Math.abs(dx)>480||!Number.isInteger(dy)||Math.abs(dy)>240||
@@ -3457,6 +3526,7 @@ function createEditor(){
    }
    return change
   }).sort(sort)
+  if(propCount(rows)>5000)throw Error('道具定位點過多')
   const ends=new Map()
   for(const r of rows.filter(isInk)){
    const key=r.scene+'/'+r.slot
@@ -3512,18 +3582,15 @@ function createEditor(){
  const framesOf=asset=>art[asset].width/widthOf(asset)
  const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max
  function parseLayer(row,seen){
-  const {kind,scene,slot,time,end,actor,icon,asset,x,y,layer,follow,scale,flip,cell,hide}=row
+  const {kind,scene,slot,time,end,actor,icon}=row
   const id=[scene,kind,slot].join('/')
   if(!integer(slot,0,1e8)||seen.has(id)||!seconds(end)||end<=time)throw Error('圖層時間無效')
   seen.add(id)
   const common={kind,scene,slot,time,end}
   if(kind==='line'&&catalog.get(scene).lines[slot])return common
   if(kind==='face'&&actors.includes(actor)&&icons.includes(icon))return {...common,actor,icon}
-  if(kind!=='prop'||!assets.includes(asset)||!integer(x,-480,480)||!integer(y,-240,240)||
-     (layer==='back'&&follow!=='screen')||!['front','back'].includes(layer)||!['screen',...actors].includes(follow)||
-     !integer(scale*4,1,16)||typeof scale!=='number'||typeof flip!=='boolean'||typeof hide!=='boolean'||
-     !integer(cell,-1,framesOf(asset)-1))throw Error('圖素設定無效')
-  return {...common,asset,x,y,layer,follow,scale,flip,cell,hide}
+  if(kind!=='prop')throw Error('圖素設定無效')
+  return {...common,...propLayer(row)}
  }
  const value=id=>el('ed'+id).value,num=id=>el('ed'+id).valueAsNumber
  const put=(id,v)=>{el('ed'+id).value=v}
@@ -3546,7 +3613,7 @@ function createEditor(){
   paintedBack=false;boxes=[]
   visible=before?[]:cues.filter(r=>r.kind==='prop'&&r.time<=stamp()&&stamp()<r.end)
    .map(r=>drag?.prop===r?drag.patch:r)
-  const mask=new Set(visible.filter(r=>r.hide).map(r=>art[r.asset]))
+  const mask=new Set(visible.filter(r=>r.hide).map(r=>art[propSpan(r,stamp()).a.asset]))
   normalDraw=ctx.drawImage
   if(mask.size)ctx.drawImage=function(image,...args){
    if(!mask.has(image))normalDraw.call(this,image,...args)
@@ -3565,18 +3632,17 @@ function createEditor(){
  function paintProps(layer){
   for(const r of visible){
    if(r.layer!==layer)continue
-   const img=art[r.asset],w=widthOf(r.asset),h=img.height
-   const f=r.cell<0?Math.floor((stamp()-r.time)*5)%framesOf(r.asset):r.cell
-   const owner=cast[actors.indexOf(r.follow)]
-   if(owner&&owner.alpha<.05)continue
-   const x=r.x+(owner?.x||0),y=r.y+(owner?.y||0)
+   const {a,x,y,angle,scale,flip,visible:show}=propState(r,stamp())
+   if(!show)continue
+   const img=art[a.asset],w=widthOf(a.asset),h=img.height
+   const f=a.cell<0?Math.floor(edRound(stamp()-r.time)*5)%framesOf(a.asset):a.cell
    ctx.save()
    ctx.resetTransform();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
-   ctx.translate(Math.round(x),Math.round(y))
-   ctx.scale(r.flip?-r.scale:r.scale,r.scale)
+   ctx.translate(x,y);ctx.rotate(angle*Math.PI/180)
+   ctx.scale(flip?-scale:scale,scale)
    normalDraw.call(ctx,img,f*w,0,w,h,-w/2,-h/2,w,h)
    ctx.restore()
-   boxes.push({r,x,y,w:w*r.scale,h:h*r.scale})
+   boxes.push({r,x,y,w:w*scale,h:h*scale,angle})
   }
  }
  function renderCues(source){
@@ -3597,23 +3663,30 @@ function createEditor(){
   return line
  }
  function startPropDrag(e,x,y,scale){
-  const box=boxes.findLast(b=>Math.abs(b.x-x)<=Math.max(9,b.w/2)&&Math.abs(b.y-y)<=Math.max(9,b.h/2))
-  if(!box||!el('edLayers').open)return false
-  loadCue(box.r)
-  drag={pid:e.pointerId,x:e.clientX,y:e.clientY,scale,prop:box.r,patch:box.r}
+  if(!el('edLayers').open)return false
+  const box=boxes.findLast(b=>{
+   const rad=b.angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad),dx=x-b.x,dy=y-b.y
+   return Math.abs(dx*c+dy*s)<=Math.max(9,b.w/2)&&Math.abs(dy*c-dx*s)<=Math.max(9,b.h/2)
+  })
+  if(!box)return false
+  const prop=box.r
+  const k=propAt(prop,stamp())
+  if(cueKey(prop)===activeCue)k.mode=value('Curve')
+  loadCue(prop)
+  drag={pid:e.pointerId,x:e.clientX,y:e.clientY,scale,prop,keyframe:k,patch:prop}
   stage.setPointerCapture(e.pointerId)
   return true
  }
  function moveProp(e){
-  const {prop,x,y,scale}=drag
-  drag.patch={...prop,x:limit(prop.x+Math.round((e.clientX-x)*scale),-480,480),
-   y:limit(prop.y+Math.round((e.clientY-y)*scale),-240,240)}
+  const {prop,x,y,scale,keyframe:k}=drag
+  const dx=Math.round((e.clientX-x)*scale)*origin(k).sign,dy=Math.round((e.clientY-y)*scale)
+  drag.patch=dx||dy?withKey(prop,{...k,x:limit(k.x+dx,-480,480),y:limit(k.y+dy,-240,240)}):prop
   paint()
  }
  function dropProp(e){
   const {prop,patch}=drag
   drag=null
-  if(e.type==='pointerup')commit(changes.map(r=>r===prop?patch:r))
+  if(e.type==='pointerup'&&prop!==patch)storeProp(patch)
   else paint()
  }
  for(const asset of assets)el('edAsset').add(new Option((asset.startsWith('fx_')?'特效 · ':'')+titleOf(asset),asset))
@@ -3644,29 +3717,31 @@ function createEditor(){
   el('edFaceTools').hidden=kind!=='face'
   put('From',r?.time??stamp());put('To',r?.end??Math.min(clock.length,edRound(stamp()+2)))
   if(kind==='prop'){
-   put('Asset',r?.asset||'prop_shell');assetTile()
-   put('Cell',r?.cell??-1);put('Size',r?.scale??1)
-   put('Layer',r?.layer||'front');put('Follow',r?.follow||'screen')
-   put('PX',r?.x??240);put('PY',r?.y??164)
-   el('edMirror').checked=r?.flip||false;el('edHide').checked=r?.hide||false
+   put('Layer',r?.layer||'front');el('edHide').checked=r?.hide||false
+   if(!r)propFields(propKey({time:0,asset:'prop_shell',cell:-1,scale:1,follow:'screen',x:240,y:164,flip:false}))
   }else if(kind==='face'){
    put('Who',r?.actor||actors[selected]);put('Icon',r?.icon||icons[0]);faceTile()
   }
+  syncProp(true);outlineProp()
+  textAt('edApply',r&&kind==='prop'?'套用時段與此刻設定':'套用')
   textAt('edTip',kind==='line'?'只改顯示時間，保留原台詞。':kind==='face'?'表情會跟著角色移動。':
-   '套用後展開此區即可拖動圖素。跟隨角色時，座標從腳底起算，圖素放在角色前方。')
+   '展開這裡就能拖動舞台道具，放開自動定位。跟隨角色時用前景，手部偏移可逐格微調。')
  }
  el('edLayers').ontoggle=()=>{
   if(el('edLayers').open){pause();paint();if(!activeCue.includes('/'))loadCue(activeCue)}
+  else propOutline.hidden=true
  }
  el('edNew').onclick=()=>loadCue('prop')
  el('edAsset').onchange=assetTile
  el('edIcon').onchange=faceTile
  el('edFollow').onchange=()=>{
   const fixed=value('Follow')==='screen'
-  put('PX',fixed?240:15);put('PY',fixed?164:-16)
+  const grip=!fixed&&el('edGrip').checked
+  put('PX',fixed?240:grip?0:15);put('PY',fixed?164:grip?0:-16)
   if(!fixed)put('Layer','front')
+  followFields()
  }
- el('edLayer').onchange=()=>{if(value('Layer')==='back')put('Follow','screen')}
+ el('edLayer').onchange=()=>{if(value('Layer')==='back')put('Follow','screen');followFields()}
  el('edCue').onchange=()=>{
   const r=cues.find(r=>cueKey(r)===value('Cue'))
   if(r)seek(r.time)
@@ -3678,10 +3753,26 @@ function createEditor(){
   if(before||drag)return
   pause()
   const [kind,index]=activeCue.split('/')
-  const slot=index===undefined?Math.max(0,...cues.filter(r=>r.kind===kind).map(r=>r.slot+1)):Number(index)
+  const slot=index===undefined?freeSlot(kind):Number(index)
   const row={kind,slot,scene:scene.id,time:num('From'),end:num('To')}
-  if(kind==='prop')Object.assign(row,{asset:value('Asset'),x:num('PX'),y:num('PY'),scale:num('Size'),
-   layer:value('Layer'),follow:value('Follow'),cell:Number(value('Cell')),flip:el('edMirror').checked,hide:el('edHide').checked})
+  if(kind==='prop'){
+   const r=selectedProp()
+   if(!seconds(row.time)||!seconds(row.end)||row.end<=row.time){textAt('edTip','請檢查道具起訖時間。');return}
+   const layer=value('Layer'),hide=el('edHide').checked
+   const inside=r&&stamp()>=r.time&&stamp()<r.end
+   const k=readProp(inside?stamp():row.time)
+   // Changing only a layer boundary must not insert a key at the cursor,
+   // especially when 'use current time' makes this the excluded end.
+   const prior=inside?propAt(r,stamp()):null
+   const edited=inside&&Object.keys(k).some(field=>prior[field]!==k[field])
+   const path=r?(edited?withKey(r,k):r):k
+   const updated={...path,...row,layer,hide}
+   if(storeProp(updated)){
+    rememberAsset(k.asset)
+    if(!r||stamp()<row.time||stamp()>=row.end)seek(row.time)
+   }
+   return
+  }
   if(kind==='face')Object.assign(row,{actor:value('Who'),icon:value('Icon')})
   try{
    parseLayer(row,new Set())
@@ -3983,10 +4074,260 @@ function createEditor(){
   input.onblur=()=>{if(trialInk){trialInk=null;paint()}}
  }
 
+  // A layer's initial state is its first key. Later keys are full snapshots,
+ // in output seconds. All poses can be reconstructed on a backwards seek.
+ function propKey(k){
+  const {asset,time,x,y,scale,flip,cell,follow,angle=0,mode='smooth',wait=0,grip=false,turn=false}=k
+  if(!assets.includes(asset)||!seconds(time)||!integer(x,-480,480)||!integer(y,-240,240)||
+     typeof scale!=='number'||!(scale>=.25&&scale<=4&&Math.round(scale*100)/100===scale)||
+     !integer(cell,-1,framesOf(asset)-1)||!integer(angle,-360,360)||
+     typeof mode!=='string'||!Object.hasOwn(curves,mode)||!seconds(wait)||wait>60||
+     !['screen',...actors].includes(follow)||[flip,grip,turn].some(v=>typeof v!=='boolean')||
+     follow==='screen'&&(grip||turn))throw Error('請檢查道具座標、角度、倍率與待機秒數。')
+  return {time,asset,x,y,scale,flip,cell,follow,angle,mode,wait,grip,turn}
+ }
+ function propLayer(row){
+  const {layer,hide,keys=[]}=row
+  if(!Array.isArray(keys)||keys.length>5000||!['front','back'].includes(layer)||typeof hide!=='boolean')
+   throw Error('道具圖層無效。')
+  const first=propKey(row),path=keys.map(propKey)
+  let last=-1
+  for(const k of [first,...path]){
+   if(k.time<=last||k.time>=row.end)throw Error('定位點必須在顯示區間內，時間不能重複。')
+   if(layer==='back'&&k.follow!=='screen')throw Error('有跟隨角色的定位點，請使用角色前方。')
+   last=k.time
+  }
+  return {...first,layer,hide,keys:path}
+ }
+ const propOutline=document.createElement('div')
+ propOutline.id='edPropOutline'
+ function outlineProp(){
+  const box=boxes.find(b=>cueKey(b.r)===activeCue)
+  propOutline.hidden=!box||before||playing||!el('edLayers').open
+  if(propOutline.hidden)return
+  const {x,y,w,h,angle}=box
+  Object.assign(propOutline.style,{left:pct((x-left-w/2)*zoom/480),top:pct((y-top-h/2)*zoom/240),
+   width:pct(w*zoom/480),height:pct(h*zoom/240),transform:'rotate('+angle+'deg)'})
+ }
+ const propCount=rows=>rows.reduce((n,r)=>n+1+(r.kind==='prop'?r.keys?.length||0:0),0)
+ const selectedProp=()=>cues.find(r=>r.kind==='prop'&&cueKey(r)===activeCue)
+ const propPath=r=>[r,...r.keys]
+ function propSpan(r,t){
+  const j=r.keys.findLastIndex(k=>k.time<=t)
+  const a=r.keys[j]||r,b=r.keys[j+1]
+  let u=0
+  if(b&&t>a.time&&b.mode!=='fixed'){
+   // Global holds freeze travel. Local holds delay just this prop.
+   const start=clock.at(a.time).source
+   const d=clock.at(b.time).source-start
+   const span=d>0?d:b.time-a.time
+   const elapsed=d>0?clock.at(t).source-start:t-a.time
+   if(span>a.wait)u=curves[b.mode][1](limit((elapsed-a.wait)/(span-a.wait),0,1))
+  }
+  return {a,b:b||a,u}
+ }
+ // Grip centres in source pixels, relative to the feet, facing right.
+ // The author can refine the offset for any particular pose or frame.
+ function gripPoint(p,i){
+  const pair=({
+   walk:i?[7,-12]:[9,-15],hold:[11,-17],chair:[9,-14],eat:[9,-16],
+   reach:[14,-17],reach_v3:[15,-17],read:[9,-17],draw:[10,-16],
+   crouch:[11,-11],rest:[8,-11],sit_back:[8,-11],map:[9,-18]
+  })[p.pose]||[9,-16]
+  const frames=sheet(i,p.pose)?.width/64||1
+  const f=p.still??Math.floor(p.elapsed*7+i)%frames
+  const bob=p.pose==='walk'&&f%2===0?1:0
+  return [pair[0],pair[1]-bob]
+ }
+ function origin(k){
+  const i=actors.indexOf(k.follow),owner=cast[i]
+  if(!owner)return {x:0,y:0,sign:1,visible:true}
+  const sign=k.turn&&!owner.right?-1:1
+  const [dx,dy]=k.grip?gripPoint(owner,i):[0,0]
+  return {x:owner.x+dx*sign,y:owner.y+dy,sign,visible:owner.alpha>.05}
+ }
+ function world(k){
+  const o=origin(k)
+  return {...o,x:o.x+k.x*o.sign,y:o.y+k.y,flip:o.sign<0?!k.flip:k.flip,angle:k.angle*o.sign}
+ }
+ function propState(r,t){
+  const {a,b,u}=propSpan(r,t),p=world(a),q=u?world(b):p
+  const mix=(x,y)=>x+(y-x)*u
+  const x=Math.round(mix(p.x,q.x)),y=Math.round(mix(p.y,q.y))
+  const scale=Math.round(mix(a.scale,b.scale)*100)/100,angle=Math.round(mix(p.angle,q.angle))
+  return {a,x,y,scale,angle,flip:p.flip,visible:p.visible}
+ }
+ function propAt(r,t){
+  const p=propState(r,t),k=propKey(p.a),o=origin(k)
+  if(k.time===t)return k
+  return {...k,time:t,wait:0,mode:'smooth',scale:p.scale,angle:p.angle*o.sign,
+   x:limit(Math.round((p.x-o.x)*o.sign),-480,480),y:limit(Math.round(p.y-o.y),-240,240)}
+ }
+ function withKey(r,k){
+  if(k.time===r.time)return {...r,...k}
+  return {...r,keys:[...r.keys.filter(v=>v.time!==k.time),k].sort((a,b)=>a.time-b.time)}
+ }
+ function storeProp(r){
+  if(before||drag)return false
+  try{
+   if(!seconds(r.end)||r.end>clock.length)throw Error('結束時間超出本幕。')
+   r={...r,...propLayer(r)}
+  }catch(e){textAt('edTip',e.message);return false}
+  const key=cueKey(r)
+  const next=[...changes.filter(v=>v.scene!==scene.id||cueKey(v)!==key),r]
+  if(propCount(next)>5000){notice('已達 5,000 點，請先匯出並精簡修改。');return false}
+  activeCue=key
+  commit(next)
+  return true
+ }
+ function addFromLibrary(asset){
+  if(stamp()>=clock.length){textAt('edLibraryNote','已到本幕結尾，請先回到較早的時間。');return false}
+  const r={kind:'prop',scene:scene.id,time:stamp(),end:clock.length,slot:freeSlot('prop'),
+   asset,x:Math.round(left+240/zoom),y:Math.round(top+144/zoom),scale:1,cell:-1,
+   layer:'front',follow:'screen',flip:false,hide:false}
+  if(!storeProp(r)){textAt('edLibraryNote','未能加入道具，請檢查修改點數量。');return false}
+  rememberAsset(asset)
+  el('edLayers').open=true
+  return true
+ }
+ function freeSlot(kind){
+  const used=new Set(cues.filter(r=>r.kind===kind).map(r=>r.slot))
+  let slot=0
+  while(used.has(slot))slot++
+  return slot
+ }
+ function propFields(k){
+  put('Asset',k.asset);assetTile()
+  put('Cell',k.cell);put('Size',k.scale);put('Angle',k.angle)
+  put('Follow',k.follow);put('PX',k.x);put('PY',k.y)
+  put('Curve',k.mode);put('Rest',k.wait)
+  el('edMirror').checked=k.flip;el('edGrip').checked=k.grip;el('edTurn').checked=k.turn
+  followFields()
+ }
+ function followFields(){
+  const fixed=value('Follow')==='screen'
+  for(const id of ['edGrip','edTurn']){
+   el(id).disabled=before||fixed
+   if(fixed)el(id).checked=false
+  }
+  textAt('edCoord',fixed?'位置':el('edGrip').checked?'手部偏移':'腳底偏移')
+ }
+ function readProp(t){
+  return {time:t,asset:value('Asset'),x:num('PX'),y:num('PY'),scale:num('Size'),angle:num('Angle'),
+   cell:Number(value('Cell')),mode:value('Curve'),wait:num('Rest'),flip:el('edMirror').checked,
+   follow:value('Follow'),turn:el('edTurn').checked,grip:el('edGrip').checked}
+ }
+ let shownProp=null,shownTime=null
+ function syncProp(force=false){
+  if(playing||drag)return
+  const r=selectedProp(),t=stamp()
+  if(!force&&shownProp===r&&shownTime===t)return
+  shownTime=t;shownProp=r
+  el('edPropTrack').hidden=!r
+  if(!r)return
+  const inside=t>=r.time&&t<r.end
+  propFields(propAt(r,limit(t,r.time,r.end)))
+  textAt('edPropNow',inside?t.toFixed(2)+' 秒 · '+(propPath(r).some(k=>k.time===t)?'已定位':'可新增定位'):'目前在道具時段外')
+  const bar=el('edPins')
+  if(force){
+   bar.replaceChildren()
+   for(const k of propPath(r)){
+    const b=button(bar,'◆ '+k.time.toFixed(2),()=>seek(k.time))
+    b.dataset.time=k.time
+    b.title=titleOf(k.asset)+' · '+curves[k.mode][0]+(k.wait?' · 待機 '+k.wait+' 秒':'')
+   }
+  }
+  for(const b of bar.children){press(b,+b.dataset.time===t);b.disabled=before}
+  for(const id of ['edPin','edGiveM','edGiveS','edRelease'])el(id).disabled=before||!inside
+  el('edDeletePin').disabled=before||!r.keys.some(k=>k.time===t)
+ }
+ function recordProp(){
+  pause()
+  const r=selectedProp()
+  if(!r||stamp()<r.time||stamp()>=r.end)return
+  const k=readProp(stamp())
+  if(storeProp(withKey({...r,layer:value('Layer'),hide:el('edHide').checked},k)))rememberAsset(k.asset)
+ }
+ el('edPin').onclick=recordProp
+ function transfer(follow){
+  pause()
+  const r=selectedProp(),t=stamp()
+  if(!r||t<r.time||t>=r.end)return
+  const p=propState(r,t),k=propAt(r,t)
+  const take=follow!=='screen'
+  if(take&&cast[actors.indexOf(follow)].alpha<=.05){textAt('edTip','角色還沒入鏡，請改選其他時間。');return}
+  const next={...k,follow,grip:take,turn:take,x:take?0:p.x,y:take?0:p.y,
+   angle:p.angle,flip:p.flip,mode:take?value('Curve'):'fixed',wait:0}
+  if(take&&origin(next).sign<0){next.angle=-p.angle;next.flip=!p.flip}
+  storeProp(withKey({...r,layer:'front'},next))
+ }
+ el('edGiveS').onclick=()=>transfer('Sandra')
+ el('edGiveM').onclick=()=>transfer('makoto')
+ el('edRelease').onclick=()=>transfer('screen')
+ el('edDeletePin').onclick=()=>{
+  pause()
+  const r=selectedProp()
+  if(r)storeProp({...r,keys:r.keys.filter(k=>k.time!==stamp())})
+ }
+ el('edGrip').onchange=()=>{
+  if(el('edGrip').checked){
+   put('PX',0);put('PY',0)
+   el('edTurn').checked=true
+  }
+  followFields()
+ }
+ // Stop before editing a property so a field never writes a past pose at
+ // a later playback time. Do not interrupt a timeline drag.
+ el('edLayers').addEventListener('focusin',()=>{
+  if(playing&&!drag){pause();paint()}
+ })
+ // Move a key on its own track. Only commit on release, never overwrite a
+ // neighbouring key, and render a trial path while the pointer is captured.
+ function propPin(parent,r,k){
+  const b=button(parent,'◆',e=>{
+   if(!e.detail&&!drag&&!before){seek(k.time);loadCue(r)}
+  })
+  b.className='propPin'
+  b.disabled=before
+  b.dataset.time=k.time
+  b.style.left=pct(k.time/clock.length)
+  b.title=titleOf(k.asset)+' · '+k.time.toFixed(2)+' 秒，拖曳改時間'
+  b.setAttribute('aria-label',b.title)
+  b.onpointerdown=e=>{
+   if(drag||before||!e.isPrimary||e.button!==0)return
+   e.preventDefault()
+   seek(k.time);loadCue(r)
+   drag={pin:k,prop:r,patch:r,x:e.clientX,pid:e.pointerId,button:b,w:parent.clientWidth}
+   b.setPointerCapture(e.pointerId)
+  }
+  b.onpointermove=e=>{
+   if(drag?.pin!==k||drag.pid!==e.pointerId)return
+   const dx=e.clientX-drag.x
+   if(drag.patch===r&&Math.abs(dx)<3)return
+   const index=r.keys.indexOf(k)
+   const t=limit(edRound(k.time+dx*clock.length/drag.w),
+    edRound((r.keys[index-1]?.time??r.time)+.01),edRound((r.keys[index+1]?.time??r.end)-.01))
+   drag.patch={...r,keys:r.keys.map(p=>p===k?{...k,time:t}:p)}
+   b.style.left=pct(t/clock.length)
+   seek(t)
+  }
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+   if(drag?.pin===k&&e.pointerId===drag.pid)endPin(e.type==='pointerup')
+  }
+ }
+ function endPin(drop){
+  const {pin,button,patch}=drag,t=stamp()
+  drag=null
+  button.style.left=pct(pin.time/clock.length)
+  time=pin.time
+  if(drop&&t!==pin.time&&storeProp(patch))seek(t)
+  else seek(pin.time)
+ }
+
  try{
   storage=window.localStorage
   saved=storage.getItem(storageKey)
-  const raw=saved??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
+  const raw=saved??storage.getItem(e22Key)??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
   if(raw!==null)changes=unpack(raw)
   status(raw===null?'草稿只存於此瀏覽器':'已載入本機草稿')
  }catch{
@@ -4010,6 +4351,106 @@ function createEditor(){
   try{viewStore.setItem(viewKey,view)}
   catch{notice('瀏覽器無法記住顯示模式，本頁仍可切換。')}
  }
+  // The library only sees assets already decoded in this build. One canvas per
+ // item is reused across searches, with no frame timer or network requests.
+ const library=el('edLibrary'),shelf=el('edShelf'),search=el('edFind')
+ const groups={
+  書籍紙筆:'book_closed book_leaf book_open paper ink quill notebook field_notes horizon_sketch snow_study',
+  餐食:'bread bowl breakfast mug_Makoto mug_Sandra plate pot pot_boiling spoon mushroom mushroom_set',
+  居家:'broom bucket cleaning_cloth firewood_stack keepsake_box lamp laundry laundry_basket wood_chunk',
+  旅行:'wrapped_flask map_open map_folded handkerchief glove_pair forage_basket',
+  工具:'axe forage_knife string'
+ }
+ function category(asset){
+  if(asset.startsWith('fx_'))return '特效'
+  return Object.keys(groups).find(k=>groups[k].split(' ').includes(keyOf(asset)))||'自然'
+ }
+ let section='全部',replacing=false
+ const cards=new Map(),tabs=new Map()
+ function shelfList(list){
+  try{
+   const data=JSON.parse(viewStore.getItem('island-direction.'+list)||'[]')
+   if(Array.isArray(data))return [...new Set(data.filter(k=>assets.includes(k)))]
+  }catch{}
+  return []
+ }
+ function saveList(list,data){
+  try{viewStore.setItem('island-direction.'+list,JSON.stringify(data))}
+  catch{textAt('edLibraryNote','此瀏覽器無法儲存圖鑑偏好，本頁仍可使用。')}
+ }
+ const favorites=new Set(shelfList('favorites'))
+ let recent=shelfList('recent').slice(0,12)
+ function rememberAsset(asset){
+  recent=[asset,...recent.filter(k=>k!==asset)].slice(0,12)
+  saveList('recent',recent)
+ }
+ function makeCard(asset){
+  const name=titleOf(asset),card=document.createElement('div')
+  const pick=button(card,'',()=>{
+   if(before||drag)return
+   if(replacing){
+    put('Asset',asset);assetTile()
+    textAt('edTip','已選取「'+name+'」。按「套用」儲存這個時間點的圖素。')
+   }else if(!addFromLibrary(asset))return
+   library.close()
+  })
+  pick.dataset.asset=asset
+  const img=art[asset],w=widthOf(asset),count=framesOf(asset)
+  const thumb=document.createElement('span'),label=document.createElement('strong'),info=document.createElement('small')
+  thumb.append(tile(img,0,0,w,img.height))
+  label.textContent=name
+  info.textContent=w+' × '+img.height+' · '+count+' 格'
+  pick.append(thumb,label,info)
+  const star=button(card,'',()=>{
+   if(favorites.has(asset))favorites.delete(asset)
+   else favorites.add(asset)
+   saveList('favorites',[...favorites])
+   if(section==='收藏')fillShelf()
+   else markCard(asset)
+  })
+  star.setAttribute('aria-label','收藏'+name)
+  cards.set(asset,card)
+  return card
+ }
+ function markCard(asset){
+  const star=cards.get(asset).lastElementChild,yes=favorites.has(asset)
+  press(star,yes)
+  star.textContent=yes?'★':'☆'
+ }
+ function fillShelf(){
+  const q=search.value.trim().toLowerCase()
+  const source=section==='最近'?recent:assets
+  const matches=source.filter(k=>(section==='全部'||section==='最近'||
+    (section==='收藏'?favorites.has(k):category(k)===section))&&
+    (titleOf(k)+' '+category(k)+' '+k).toLowerCase().includes(q))
+  for(const [name,b] of tabs)press(b,section===name)
+  shelf.replaceChildren()
+  for(const asset of matches){
+   shelf.append(cards.get(asset)||makeCard(asset))
+   markCard(asset)
+  }
+  if(!matches.length)shelf.textContent=q?'找不到符合的圖素。':section==='收藏'?'按縮圖旁的 ☆ 收藏圖素。':'加入過的圖素會出現在這裡。'
+  shelf.scrollTop=0
+  textAt('edFound',matches.length+' / '+assets.length)
+ }
+ for(const name of ['全部','收藏','最近',...Object.keys(groups),'自然','特效']){
+  const b=button(el('edTabs'),name,()=>{section=name;fillShelf()})
+  tabs.set(name,b)
+ }
+ search.oninput=fillShelf
+ function openLibrary(replace){
+  if(before||drag)return
+  pause();paint()
+  replacing=replace
+  textAt('edLibraryNote',replace?'點選縮圖帶入設定，按套用確認。':'點選縮圖即可加入舞台，從目前時間顯示到本幕結束。')
+  search.value=''
+  fillShelf()
+  library.showModal()
+ }
+ el('edBrowse').onclick=()=>openLibrary(false)
+ el('edPick').onclick=()=>openLibrary(true)
+ el('edCloseLibrary').onclick=()=>library.close()
+
  function save(){
   const raw=pack(changes)
   const write=()=>{
@@ -4107,6 +4548,19 @@ function createEditor(){
   const next=[],lost=[]
   for(let row of changes){
    if(row===old)continue
+   if(row.scene===scene.id&&row.kind==='prop'){
+    // Retime the nested pins along with their layer. A hold may collapse
+    // two pins onto one instant, including onto the initial pose.
+    const keys=[]
+    for(const k of row.keys){
+     if(old&&k.time>start&&k.time>=stop&&k.time<end){lost.push(k);continue}
+     const t=k.time>=end&&(old||k.time>start)?edRound(k.time+delta):k.time
+     if(t===start&&row.time===start){lost.push(row);row={...row,...k,time:start};continue}
+     if(keys.at(-1)?.time===t)lost.push(keys.pop())
+     keys.push({...k,time:t})
+    }
+    row={...row,keys}
+   }
    if(row.scene===scene.id&&(row.end>start||isInk(row)&&row.end===start&&start===clock.length)){
     const until=row.end>=end?edRound(row.end+delta):Math.min(row.end,stop)
     if(row.time<=start&&until<=row.time){lost.push(row);continue}
@@ -4196,7 +4650,8 @@ function createEditor(){
     track.end=r.end
     segment(track.div,cueTitle(r),r.time,r.end,()=>{
      seek(r.time);if(isInk(r))focusStroke(r);else loadCue(r)
-    },isInk(r)?'ink':'cue')
+    },isInk(r)?'ink':kind==='prop'?'propCue':'cue')
+    if(kind==='prop')for(const k of r.keys)propPin(track.div,r,k)
    }
   }
   if(clock.waits.length){
@@ -4336,6 +4791,8 @@ function createEditor(){
  function paint(){
   render()
   motionPanel()
+  syncProp()
+  outlineProp()
   syncInk()
   el('edSeek').value=time
   textAt('edTime',time.toFixed(2)+' / '+clock.length.toFixed(2)+' s')
@@ -4378,7 +4835,7 @@ function createEditor(){
   points=[]
   const local=changes.filter(m=>m.scene===scene.id)
   refreshCatalog();refreshCues();drawTracks(local)
-  textAt('edCount','本幕修改 '+local.length+'　／　全部 '+changes.length)
+  textAt('edCount','本幕修改 '+propCount(local)+'　／　全部 '+propCount(changes))
   if(!local.length){
    const p=document.createElement('p')
    p.textContent='還沒有修改。拖曳角色或選擇動作就會記下一個修改點。'
@@ -4421,7 +4878,7 @@ function createEditor(){
  }
  function commit(next){
   next.sort(sort)
-  if(next.length>5000){notice('已達 5,000 點，請先匯出並精簡修改。');paint();return}
+  if(propCount(next)>5000){notice('已達 5,000 點，請先匯出並精簡修改。');paint();return}
   if(pack(next)===pack(changes)){paint();return}
   past.push({changes,id:scene.id,selected,time})
   if(past.length>80)past.shift()
@@ -4503,6 +4960,7 @@ function createEditor(){
   before=value
   press(el('edBefore'),value)
   textAt('edBefore',value?'回編輯':'看原版')
+  el('edBrowse').disabled=value
   stage.classList.toggle('comparing',value)
   for(const input of studio.querySelectorAll('.inspect input,.inspect button,.inspect select,#edImport,.waitControls :is(button,input,select),#edLayers :is(input,button,select)'))input.disabled=value
   listChanges();paint()
@@ -4519,7 +4977,7 @@ function createEditor(){
   retime()
   el('edReturn').href='?story=collection&scene='+id+'#cabin'
   for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
-  document.title='日子小島 · 演出編輯器 E2.3｜'+scene.title
+  document.title='日子小島 · 演出編輯器 E2.4｜'+scene.title
   select(pos?.selected??1);compare(false)
   if(location.protocol!=='file:')history.replaceState(null,'','?story=editor&scene='+encodeURIComponent(id)+'#cabin')
  }
@@ -4586,6 +5044,8 @@ function createEditor(){
  }
  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=endDrag
  document.addEventListener('keydown',e=>{
+  if(library.open)return
+  if(e.key==='Escape'&&drag?.pin){endPin(false);return}
   if(e.key==='Escape'&&drag?.key){finishKey(false);return}
   if(before||drag||e.target.matches('select,input,textarea')||e.altKey)return
   if(e.metaKey||e.ctrlKey){
@@ -4612,13 +5072,13 @@ function createEditor(){
   const raw=pack(changes)
   try{
    await navigator.clipboard.writeText(raw)
-   notice('已複製 '+changes.length+' 個修改點。貼到對話中就能交回。')
+   notice('已複製 '+propCount(changes)+' 個修改點。貼到對話中就能交回。')
   }catch{window.prompt('請複製以下修改資料，或使用匯出 JSON。',raw)}
  }
  el('edDownload').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([pack(changes)],{type:'application/json'}))
-  a.download='island-E2.3-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
+  a.download='island-E2.4-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
@@ -4631,12 +5091,12 @@ function createEditor(){
   try{
    if(file.size>3000000)throw Error()
    const next=unpack(await file.text())
-   if(changes.length&&!confirm('匯入 '+next.length+' 個修改點會替換全部草稿。要繼續嗎？'))return
+   if(changes.length&&!confirm('匯入 '+propCount(next)+' 個修改點會替換全部草稿。要繼續嗎？'))return
    commit(next)
    const first=next[0]
    if(first){open(first.scene);select(Math.max(0,actors.indexOf(first.actor)));seek(first.time)}
-   notice('已載入 '+next.length+' 個修改點。')
-  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.3 修改檔。原草稿已保留。')}
+   notice('已載入 '+propCount(next)+' 個修改點。')
+  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.4 修改檔。原草稿已保留。')}
  }
  for(const id of pinned){
   const s=catalog.get(id)
@@ -4658,7 +5118,8 @@ function createEditor(){
  document.body.classList.add('directing')
  studio.hidden=false
  el('edScreen').append(stage)
- stage.append(route,overlay)
+ stage.append(route,overlay,propOutline)
+ if(params.get('library')==='1')openLibrary(false)
  document.addEventListener('visibilitychange',()=>{last=performance.now()})
  return {show:paint,frame(now){
   if(!playing||document.hidden||now-last<32)return
