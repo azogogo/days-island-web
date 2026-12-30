@@ -146,6 +146,12 @@ nav button[aria-current]:hover:enabled{background:#305545}
  #program select{flex-basis:100%;width:100%;font-size:15px}
  #program .row{gap:4px}
 }
+
+/* Keep the natural playback controls in place while a line waits for input. */
+.controls:has(#choice:enabled) #next[hidden]{display:block!important;visibility:hidden}
+@media(min-width:681px){
+ .controls:has(#choice:enabled) #manual{min-width:calc(3.5em + 30px)}
+}
 #openStudio{font-size:14px;color:#225a4b;font-weight:bold}
 body.directing{background:#f4f1e7;color:#263e36}
 #studio{--pine:#205748;--edge:#d7d6c4;--muted:#627367;max-width:1232px;margin:auto;padding:18px 24px 32px;font-size:15px;line-height:1.5}
@@ -5975,6 +5981,19 @@ async function switchMode(id,updateAddress=true){
  el('controls').disabled=false
 }
 
+// Both journals have passed the L4 decoder. A sum can still exceed safe precision.
+function importMessage(current,incoming){
+ const counts=b=>[b.day,lifeRoutes.reduce((sum,r)=>sum+b.places[r].trips,0),b.arrivals.length]
+ const before=counts(current),after=counts(incoming)
+ const labels=['過夜（晚）','完整旅行（趟）','到訪地區（個）']
+ const summary=values=>labels.map((label,i)=>
+  label+'　'+(Number.isSafeInteger(values[i])?values[i]:'未知')).join('\n')
+ const fewer=after.some((n,i)=>Number.isSafeInteger(n)&&Number.isSafeInteger(before[i])&&n<before[i])
+ return '目前手帳\n'+summary(before)+'\n\n匯入手帳\n'+summary(after)+'\n\n'+
+  (fewer?'匯入手帳有些紀錄比目前少，請先核對。\n':'')+
+  '確定後會整份取代目前手帳，並從木屋重新開始。取消會保留原手帳與旅程。正式版不受影響。'
+}
+
 const labels={home:'木屋日常',stay:'留在家裡',depart:'出門',trail:'去程',camp:'露營',
  visit:'抵達',leave:'臨行',back:'歸途',returnHome:'回家'}
 let preview=null,last=0
@@ -6236,7 +6255,7 @@ el('file').onchange=async()=>{
  catch{if(origin!==session)return;notice='手帳格式錯誤，已保留原資料。';render();return}
  if(origin!==session)return
  if(!owns() || preview || retryWrite ||
-    !confirm('要替換試玩手帳，從木屋重新開始嗎？正式版不受影響。'))return
+    !confirm(importMessage(book,b)))return
  // Import is reversible until both keys have been written.
  const oldData=source
  failure=''
