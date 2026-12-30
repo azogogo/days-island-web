@@ -177,7 +177,14 @@ body.directing{background:#f4f1e7;color:#263e36}
 #studio #edScenes button[aria-pressed=true]{border-color:var(--pine);background:#e3eddf;box-shadow:inset 0 0 0 1px var(--pine);color:var(--pine)}
 #studio .desk{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:16px;align-items:start}
 #studio :is(.inspect,.ledger){padding:16px}
-#studio .strip{padding:10px 14px}
+#studio .strip{padding:10px 14px;flex-wrap:wrap}
+#edDisplay{display:flex;gap:2px;padding:3px;border-radius:9px;background:#e7ede5}
+#studio #edDisplay button{flex:1;white-space:nowrap;background:transparent;border:none;min-height:30px;font-size:13px;padding:5px 10px}
+#studio #edDisplay button:hover{background:#d8e6d9}
+#studio #edDisplay button[aria-pressed=true]{background:var(--pine);color:white}
+@media(max-width:1020px){
+ #edDisplay{order:1;width:100%}
+}
 #studio #stage{position:relative;aspect-ratio:2;overflow:hidden;touch-action:none;user-select:none;cursor:grab}
 #studio #stage:active{cursor:grabbing}
 #studio #stage.comparing{cursor:default}
@@ -299,7 +306,9 @@ body.directing{background:#f4f1e7;color:#263e36}
 #edLayers .tools{margin:12px 0}
 #edLayers p{color:var(--muted);font-size:13px}
 #edLayers canvas{max-width:75px;max-height:44px;image-rendering:pixelated}
-#studio #speech{display:none!important}
+/* Keep the stage fixed when a long line reaches the top on a small screen. */
+#studio #speech{z-index:2}
+#studio #speech::before,#studio #speech::after{left:clamp(13px,var(--tail),100% - 13px)}
 #studio #stage{padding-top:0!important}
 #studio .work{min-width:0}
 #studio #edScenes{margin:12px 0}
@@ -393,7 +402,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 <button id="priorScene">上一幕</button><button id="nextScene">下一幕</button>
 <button id="cueMode" aria-pressed="false">逐句</button>
 <button id="foley" aria-pressed="false">音效</button>
-<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.2.1</a>
+<a id="openStudio" href="?story=editor#cabin">演出編輯器 E2.3</a>
 <button id="linkScene">複製本幕連結</button>
 </div>
 </div>
@@ -462,7 +471,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 </main><div id="studio" hidden>
  <div class="mast">
   <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#c77039" d="M28 1h6v12h-6z"/><path fill="#286153" d="M16 0h4v4h5v4h5v4h4v4h2v3h-5v13H5V19H0v-3h2v-4h4V8h5V4h5z"/><path fill="#ffdc90" d="M10 18h6v6h-6zm10 0h7v14h-7z"/></svg>
-   <strong>日子小島</strong><span>演出編輯器</span><b>E2.2.1</b>
+   <strong>日子小島</strong><span>演出編輯器</span><b>E2.3</b>
   </div>
   <div class="actions">
    <button id="edImport">匯入</button><input type="file" id="edFile" accept=".json" hidden>
@@ -482,10 +491,15 @@ body.directing{background:#f4f1e7;color:#263e36}
   <section class="work">
    <div class="strip">
     <div class="stack"><button id="edUndo" title="復原 Ctrl+Z">↶ 復原</button><button id="edRedo" title="重做 Ctrl+Y">↷ 重做</button></div>
+    <div id="edDisplay" role="group" aria-label="對話顯示">
+     <button data-view="full" title="顯示角色對話框">完整演出</button>
+     <button data-view="edit" title="只在舞台下方顯示字幕">編輯模式</button>
+     <button data-view="clean" title="隱藏對話框和字幕">純動畫</button>
+    </div>
     <div class="stack"><button id="edBefore" aria-pressed="false">看原版</button><button id="edZoom" title="以選取的角色為中心放大">放大 ×2</button></div>
    </div>
    <div id="edScreen"></div>
-   <div id="edDialogue"></div>
+   <div id="edDialogue" hidden></div>
    <details id="edInk">
     <summary>線條調整 <span id="edInkCount"></span></summary>
     <p id="edInkTip">暫停後點畫面上的線，或從清單選擇。同類重複筆畫會一起調整。</p>
@@ -1296,7 +1310,9 @@ function advanceLife(state, draw){
   // The tip ends above the highest visible sprite. Allow extra room for
   // oversized text above the canvas instead of covering the actors.
   const top=anchor.y*scale-speech.offsetHeight-12
-  el('stage').style.paddingTop=Math.max(0,6-top)+'px'
+  if(document.body.classList.contains('directing')){
+   speech.style.translate='0 '+Math.max(0,6-top)+'px'
+  }else el('stage').style.paddingTop=Math.max(0,6-top)+'px'
   speech.style.bottom=(ctx.canvas.height-anchor.y)*scale+12+'px'
   speech.style.left=left+'px'
   speech.style.setProperty('--tail',x-left+'px')
@@ -1305,6 +1321,7 @@ function advanceLife(state, draw){
  resize.observe(ctx.canvas)
  resize.observe(speech)
  function showSpeech(person,line,ceiling){
+  if(activeDirection)return
   if(!line){
    if(!anchor)return
    anchor=null
@@ -3380,7 +3397,7 @@ function storyStroke(key,points){
  else if(key!=='rescue')ctx.stroke()
 }
 
-// E2.2.1 uses the existing reel's actor calls. The exported offsets are relative
+// E2.3 uses the existing reel's actor calls. The exported offsets are relative
 // to that performance, in original canvas pixels, never screen coordinates.
 function createEditor(){
  const catalog=directionCatalog()
@@ -3976,6 +3993,23 @@ function createEditor(){
   storage=null
   status('無法讀取草稿，請先匯出備份',true)
  }
+ // A local viewing preference, independent of all draft revisions and exports.
+ const viewKey='island-direction.display',views=el('edDisplay').children
+ let view='full'
+ function setView(value){
+  view=value
+  for(const b of views)press(b,b.dataset.view===view)
+  el('edDialogue').hidden=view!=='edit'
+ }
+ let savedView,viewStore
+ try{viewStore=window.localStorage;savedView=viewStore.getItem(viewKey)}catch{}
+ setView([...views].some(b=>b.dataset.view===savedView)?savedView:'full')
+ for(const b of views)b.onclick=()=>{
+  setView(b.dataset.view)
+  paint()
+  try{viewStore.setItem(viewKey,view)}
+  catch{notice('瀏覽器無法記住顯示模式，本頁仍可切換。')}
+ }
  function save(){
   const raw=pack(changes)
   const write=()=>{
@@ -4274,10 +4308,19 @@ function createEditor(){
  function center(){
   const a=cast[selected]
   left=limit(a.x-120,0,240)
-  top=limit(a.y-85,0,120)
+  top=limit(a.y-100,0,120)
  }
  function finish(cue){
-  textAt('edDialogue',cue?names[cue[2]]+'　'+cue[3]:before?'原版對照 · 回到編輯即可繼續修改':playing?'播放中':'在畫面中拖曳真或桑德拉')
+  // The edited timeline and the actual camera take precedence over the
+  // original dialogue that some older scene renderers draw during preview.
+  if(view==='full'&&cue){
+   const [,,i,line]=cue
+   const x=limit((cast[i].x-left)*zoom,24,456)
+   const visible=cast.filter(a=>a.alpha>.05&&a.x>=left&&a.x<=left+480/zoom)
+   const feet=visible.length?Math.min(...visible.map(a=>a.y)):cast[i].y
+   showSpeech({i,x},line,limit((feet-top-52)*zoom,0,218))
+  }else showSpeech()
+  if(view==='edit')textAt('edDialogue',cue?names[cue[2]]+'　'+cue[3]:before?'原版對照 · 回到編輯即可繼續修改':playing?'播放中':'在畫面中拖曳真或桑德拉')
   const a=cast[selected]
   ctx.canvas.style.transform=zoom===1?'':'scale(2) translate(-'+pct(left/480)+',-'+pct(top/240)+')'
   overlay.hidden=before||playing||a.alpha<.05
@@ -4287,7 +4330,7 @@ function createEditor(){
    Object.assign(overlay.style,{left:pct((x-20*zoom)/480),top:pct((y-h*zoom)/240),
     width:pct(40*zoom/480),height:pct(h*zoom/240)})
    tag.textContent=names[selected]
-   tag.hidden=y-h*zoom<30
+   tag.hidden=y-h*zoom<30||!!cue&&view==='full'
   }
  }
  function paint(){
@@ -4476,7 +4519,7 @@ function createEditor(){
   retime()
   el('edReturn').href='?story=collection&scene='+id+'#cabin'
   for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
-  document.title='日子小島 · 演出編輯器 E2.2.1｜'+scene.title
+  document.title='日子小島 · 演出編輯器 E2.3｜'+scene.title
   select(pos?.selected??1);compare(false)
   if(location.protocol!=='file:')history.replaceState(null,'','?story=editor&scene='+encodeURIComponent(id)+'#cabin')
  }
@@ -4575,7 +4618,7 @@ function createEditor(){
  el('edDownload').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([pack(changes)],{type:'application/json'}))
-  a.download='island-E2.2.1-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
+  a.download='island-E2.3-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
@@ -4593,7 +4636,7 @@ function createEditor(){
    const first=next[0]
    if(first){open(first.scene);select(Math.max(0,actors.indexOf(first.actor)));seek(first.time)}
    notice('已載入 '+next.length+' 個修改點。')
-  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.2.1 修改檔。原草稿已保留。')}
+  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.3 修改檔。原草稿已保留。')}
  }
  for(const id of pinned){
   const s=catalog.get(id)
