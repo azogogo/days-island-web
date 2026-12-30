@@ -416,6 +416,13 @@ body.directing{background:#f4f1e7;color:#263e36}
 #studio .orientation button,#studio #edObjCarry button{padding:6px 9px}
 #studio #edObjAnchor{color:var(--pine);font-size:13px;padding:3px 6px;border-radius:5px;background:#dcebdc}
 #studio .orientation[hidden]{display:none}
+#edChannels{background:#faf9ef;border:1px solid var(--edge);border-radius:9px;padding:7px 12px;margin:6px 0}
+#edChannels summary{cursor:pointer;color:var(--pine);font-weight:bold}
+#chTools{border:0;min-width:0;padding:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#chTools small{width:100%;color:var(--muted)}
+#chValue,#chTime{width:78px}
+#chRail{width:calc(100% - 32px);margin:3px 16px;height:36px;position:relative;cursor:crosshair;background:linear-gradient(90deg,transparent var(--now),#bd572a var(--now) calc(var(--now) + 2px),transparent 0),repeating-linear-gradient(90deg,#cdcebc 0 1px,transparent 1px 10%),#efeee0}
+#studio #chRail button{position:absolute;transform:translateX(-50%);padding:0 4px;min-height:32px;font-size:18px;touch-action:none;cursor:grab}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -531,7 +538,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 </main><div id="studio" hidden>
  <div class="mast">
   <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#c77039" d="M28 1h6v12h-6z"/><path fill="#286153" d="M16 0h4v4h5v4h5v4h4v4h2v3h-5v13H5V19H0v-3h2v-4h4V8h5V4h5z"/><path fill="#ffdc90" d="M10 18h6v6h-6zm10 0h7v14h-7z"/></svg>
-   <strong>日子小島</strong><span>演出編輯器</span><b>E2.6</b>
+   <strong>日子小島</strong><span>演出編輯器</span><b>E2.7a</b>
   </div>
   <div class="actions">
    <button id="edImport">匯入</button><input type="file" id="edFile" accept=".json" hidden>
@@ -560,6 +567,23 @@ body.directing{background:#f4f1e7;color:#263e36}
    </div>
    <div id="edScreen"></div>
    <div id="edDialogue" hidden></div>
+   <details id="edChannels">
+    <summary>◆ 獨立關鍵幀　<span id="chTitle"></span></summary>
+    <fieldset id="chTools">
+     <select id="chTarget" aria-label="關鍵幀對象"></select>
+     <select id="chField" aria-label="屬性"></select>
+     <label>秒 <input id="chTime" type="number" min="0" step=".01"></label>
+     <input id="chValue" type="number" aria-label="屬性值">
+     <select id="chMode" aria-label="到達此點的補間"></select>
+     <button id="chAdd" class="accent">＋ ◆</button>
+     <label><input type="checkbox" id="chAuto">自動記錄數值</label>
+     <div id="chRail"></div>
+     <button id="chPrev">◀ 上一點</button><button id="chNext">下一點 ▶</button>
+     <button id="chCopy">複製</button><button id="chPaste">貼上</button><button id="chDelete">刪除此點</button>
+     <button id="chBase">整幕定值</button>
+     <small id="chHint"></small>
+    </fieldset>
+   </details>
    <details id="edObjects">
     <summary>原演出物件 <span id="edObjectCount"></span></summary>
     <p id="edObjectTip"></p>
@@ -3537,7 +3561,7 @@ function storyStroke(key,points){
  else if(key!=='rescue')ctx.stroke()
 }
 
-// E2.6 uses the existing reel's actor calls. The exported offsets are relative
+// E2.7a uses the existing reel's actor calls. The exported offsets are relative
 // to that performance, in original canvas pixels, never screen coordinates.
 function createEditor(){
  const catalog=directionCatalog()
@@ -3557,20 +3581,21 @@ function createEditor(){
  const e22Key='island-direction.e2.2.'+version
  const e24Key='island-direction.e2.4.'+version
  const e25Key='island-direction.e2.5.'+version
- const storageKey='island-direction.e2.6.'+version
- const pack=changes=>JSON.stringify({format:'days-island-editor',schema:7,baseVersion:version,changes})
+ const storageKey='island-direction.e2.7.'+version,e26Key='island-direction.e2.6.'+version
+ const pack=changes=>JSON.stringify({format:'days-island-editor',schema:8,baseVersion:version,changes})
  const sort=(a,b)=>ids.indexOf(a.scene)-ids.indexOf(b.scene)||a.time-b.time||
   Number(isWait(b))-Number(isWait(a))||(a.actor||'').localeCompare(b.actor||'')
  const seconds=t=>Number.isFinite(t)&&t>=0&&edRound(t)===t
  function unpack(raw){
   const data=JSON.parse(raw)
-  if(data?.format!=='days-island-editor'||![1,2,3,4,5,6,7].includes(data.schema)||data.baseVersion!==version||
+  if(data?.format!=='days-island-editor'||![1,2,3,4,5,6,7,8].includes(data.schema)||data.baseVersion!==version||
      !Array.isArray(data.changes)||data.changes.length>5000)throw Error('版本或格式不符')
   const seen=new Set()
   const rows=data.changes.map(row=>{
    const {scene,actor,time,dx,dy,flip,pose,rate,still,kind,duration}=row
    const i=actors.indexOf(actor),id=[scene,actor,time].join('/')
    if(!ids.includes(scene)||!seconds(time))throw Error('幕號或時間無效')
+   if(data.schema===8&&isChannel(row))return readChannel(row)
    if(data.schema>=2&&isWait(row)){
     if((actor!=='both'&&i<0)||!seconds(duration)||duration<.03||duration>60)throw Error('待機設定無效')
     return {kind,scene,actor,time,duration}
@@ -3601,6 +3626,7 @@ function createEditor(){
    }
    return change
   }).sort(sort)
+  checkChannels(rows)
   if(propCount(rows)>5000)throw Error('道具定位點過多')
   const ends=new Map()
   for(const r of rows.filter(isInk)){
@@ -3688,7 +3714,7 @@ function createEditor(){
   paintedBack=false;boxes=[]
   visible=before?[]:cues.filter(r=>r.kind==='prop'&&r.time<=stamp()&&stamp()<r.end)
    .map(r=>drag?.prop===r?drag.patch:r)
-  const mask=new Set(visible.filter(r=>r.hide).map(r=>art[propSpan(r,stamp()).a.asset]))
+  const mask=new Set(visible.filter(r=>r.hide&&!applyChannels(cueKey(r),{}).hidden).map(r=>art[propSpan(r,stamp()).a.asset]))
   normalDraw=ctx.drawImage
   startSources()
   if(mask.size||tracking)ctx.drawImage=function(image,...args){
@@ -3710,14 +3736,16 @@ function createEditor(){
  function paintProps(layer){
   for(const r of visible){
    if(r.layer!==layer)continue
-   const {a,x,y,angle,scale,flip,visible:show}=propState(r,stamp())
-   if(!show)continue
+   const state=propState(r,stamp())
+   const {x,y,angle,scale,flip,flipY,hidden}=applyChannels(cueKey(r),{...state,flipY:state.a.flipY})
+   const a=state.a
+   if(!state.visible||hidden)continue
    const img=art[a.asset],w=widthOf(a.asset),h=img.height
    const f=a.cell<0?Math.floor(edRound(stamp()-r.time)*5)%framesOf(a.asset):a.cell
    ctx.save()
    ctx.resetTransform();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
    ctx.translate(x,y);ctx.rotate((rotationPreview?.kind==='Prop'&&cueKey(r)===activeCue?rotationPreview.angle:angle)*Math.PI/180)
-   ctx.scale(flip?-scale:scale,a.flipY?-scale:scale)
+   ctx.scale(flip?-scale:scale,flipY?-scale:scale)
    normalDraw.call(ctx,img,f*w,0,w,h,-w/2,-h/2,w,h)
    ctx.restore()
    boxes.push({r,x,y,w:w*scale,h:h*scale,angle})
@@ -3789,6 +3817,7 @@ function createEditor(){
  function loadCue(item,reveal=true){
   const r=typeof item==='object'?item:null,kind=r?.kind||item
   activeCue=r?cueKey(r):kind
+  if(reveal&&r?.kind==='prop')channelTarget=activeCue
   put('Cue',activeCue)
   if(reveal)el('edLayers').open=true
   el('edPropTools').hidden=kind!=='prop'
@@ -4255,6 +4284,7 @@ function createEditor(){
   const next=[...changes.filter(v=>v.scene!==scene.id||cueKey(v)!==key),r]
   if(propCount(next)>5000){notice('已達 5,000 點，請先匯出並精簡修改。');return false}
   activeCue=key
+  channelTarget=key
   commit(next)
   return true
  }
@@ -4493,7 +4523,7 @@ function createEditor(){
  function startSources(){
   carried.length=0
   originals.clear();instances.clear()
-  tracking=!before&&(sourcePanel.open||sourceTracks.size>0)
+  tracking=!before&&(sourcePanel.open||sourceTracks.size>0||hasSourceChannels||channelPanel.open)
  }
  function nextSlot(key){
   const n=(instances.get(key)||0)+1
@@ -4535,7 +4565,8 @@ function createEditor(){
   drawObject(slot,x,y,w,h,draw,primary,sx,m,center)
  }
  function drawObject(slot,x,y,w,h,draw,primary,sx,m,center){
-  const row=drag?.source===slot?drag.patch:sourceState(slot,stamp(),center)
+  const baseRow=drag?.source===slot?drag.patch:sourceState(slot,stamp(),center)
+  const row=applyChannels(slot,{...baseRow})
   const o=sourceOrigin(row,center)
   if(!o.visible)return
   const X=o.x+row.dx*o.sign,Y=o.y+row.dy
@@ -4546,11 +4577,11 @@ function createEditor(){
   let W=w,H=h
   if(replace){W=widthOf(img);H=art[img].height}
   const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
-  if(primary&&sourcePanel.open&&!playing){
+  if(primary&&(sourcePanel.open||channelPanel.open)&&!playing){
    const hSign=flip?-1:1,vSign=row.flipY?-1:1
    const width=row.scale*(Math.abs(m.a*c*hSign-m.b*s*vSign)*W+Math.abs(m.c*c*hSign-m.d*s*vSign)*H)
    const height=row.scale*(Math.abs(m.a*s*hSign+m.b*c*vSign)*W+Math.abs(m.c*s*hSign+m.d*c*vSign)*H)
-   originals.set(slot,{X,Y,width,height,row,center})
+   originals.set(slot,{X,Y,width,height,row,baseRow,center})
   }
   if(row.hidden||replace&&!primary)return
   if(row.follow==='original'&&!replace&&!row.dx&&!row.dy&&!angle&&!flip&&!row.flipY&&row.scale===1)return draw()
@@ -4569,6 +4600,7 @@ function createEditor(){
  }
  function chooseSource(slot){
   chosen=slot;fieldSignature='';preferSelected=false
+  if(slot&&sourcePanel.open)channelTarget=slot
   sourceMode.value=sourceTracks.get(slot)?.some(r=>r.time>0)?'pin':'base'
  }
  function focusSource(row){
@@ -4636,7 +4668,7 @@ function createEditor(){
   }
   for(const b of el('edObjPins').children)press(b,Number(b.textContent.slice(2))===stamp())
   sourceMode.options[0].disabled=hasPins
-  el('edObjRestore').disabled=!path.length
+  el('edObjRestore').disabled=!path.length&&!channels.has(chosen)
   el('edObjDelete').disabled=!path.some(k=>k.time===target)
   el('edObjmode').disabled=!pin
   textAt('edObjectTip',!box?'此刻未入鏡，可用下方時間點回到修改處。':row.hidden?'物件已隱藏，虛線框標示原位置。':
@@ -4648,7 +4680,7 @@ function createEditor(){
  function sourceEdit(fields){
   if(!chosen||before||drag||playing)return
   const time=sourceMode.value==='pin'?stamp():0
-  const row={...(time===stamp()&&originals.get(chosen)?.row||sourceState(chosen,time)),...fields,kind:'source',scene:scene.id,slot:chosen,time}
+  const row={...(time===stamp()&&originals.get(chosen)?.baseRow||sourceState(chosen,time)),...fields,kind:'source',scene:scene.id,slot:chosen,time}
   try{readSource(row,new Set())}catch{notice('請確認偏移、倍率、角度及圖格。');return}
   commit([...changes.filter(r=>!isSource(r)||r.scene!==scene.id||r.slot!==chosen||r.time!==time),row])
  }
@@ -4657,6 +4689,7 @@ function createEditor(){
   const hit=([k,b])=>!b.row.hidden&&Math.abs(x-b.X)<=Math.max(5,b.width/2)&&Math.abs(y-b.Y)<=Math.max(5,b.height/2)
   const match=list.find(v=>hit(v)&&v[0]===chosen&&preferSelected)||list.find(hit)
   if(!match)return
+  channelTarget=match[0]
   if(chosen!==match[0])chooseSource(match[0])
   drag={source:chosen,pid:e.pointerId,x:e.clientX,y:e.clientY,scale,base:match[1].row,patch:match[1].row}
   stage.setPointerCapture(e.pointerId)
@@ -4685,7 +4718,7 @@ function createEditor(){
  el('edObjHide').onclick=()=>sourceEdit({hidden:!sourceState(chosen,sourceMode.value==='pin'?stamp():0).hidden})
  el('edObjPick').onclick=()=>openLibrary('source')
  el('edObjDefault').onclick=()=>{sourceMode.value='pin';sourceEdit({...sourceDefault,mode:'fixed'})}
- el('edObjRestore').onclick=()=>commit(changes.filter(r=>!isSource(r)||r.scene!==scene.id||r.slot!==chosen))
+ el('edObjRestore').onclick=()=>commit(changes.filter(r=>!(isChannel(r)&&r.target===chosen||isSource(r)&&r.slot===chosen)||r.scene!==scene.id))
  el('edObjDelete').onclick=()=>commit(changes.filter(r=>!isSource(r)||r.scene!==scene.id||r.slot!==chosen||
   r.time!==(sourceMode.value==='pin'?stamp():0)))
  // Give/release always takes effect at the playhead, never retroactively.
@@ -4767,10 +4800,188 @@ function createEditor(){
  wireRotation('Obj')
  wireRotation('Prop')
 
+  // Independent output tracks overlay legacy poses without splitting their paths.
+ const channelPanel=el('edChannels'),targetMenu=el('chTarget'),fieldMenu=el('chField')
+ const numberBox=el('chValue'),arrival=el('chMode'),rail=el('chRail')
+ const isChannel=r=>r.kind==='channel'
+ const propTarget=t=>t.startsWith('prop/')
+ const ranges={
+  x:['X',20,460],y:['Y',55,236],dx:['X 偏移',-480,480],dy:['Y 偏移',-240,240],
+  angle:['角度',-360,360],scale:['縮放',.25,4,.01],
+  flip:['水平翻轉',0,1],flipY:['垂直翻轉',0,1],hidden:['隱藏',0,1]
+ }
+ const discrete=f=>['flip','flipY','hidden'].includes(f)
+ function fieldsFor(target){
+  if(actors.includes(target))return ['x','y']
+  return [...(propTarget(target)?['x','y']:['dx','dy']),'angle','scale','flip','flipY','hidden']
+ }
+ function spec(t,f){
+  if(propTarget(t)&&['x','y'].includes(f))return f==='x'?['舞台 X',-480,960]:['舞台 Y',-240,480]
+  return ranges[f]
+ }
+ function readChannel(r){
+  const {kind,scene,target,field,time,value,mode}=r
+  if(typeof target!=='string'||!fieldsFor(target).includes(field))throw Error()
+  if(!actors.includes(target)&&!propTarget(target)){
+   const key=target.split(':')[0]
+   if(!/^\w+:[1-9]\d{0,3}$/.test(target)||!sourceKeys.has(key)||Object.hasOwn(parts,key))throw Error()
+  }
+  const [,min,max,step]=spec(target,field)
+  if(!(step?Number.isFinite(value)&&value===edRound(value)&&value>=min&&value<=max:integer(value,min,max))||
+     typeof mode!=='string'||!Object.hasOwn(curves,mode)||discrete(field)&&mode!=='fixed')throw Error()
+  return {kind,scene,target,field,time,value,mode}
+ }
+ function checkChannels(rows){
+  const props=new Set(rows.filter(r=>r.kind==='prop').map(r=>r.scene+':'+cueKey(r)))
+  const seen=new Set()
+  for(const r of rows)if(isChannel(r)){
+   const key=[r.scene,r.target,r.field,r.time].join('|')
+   if(seen.has(key))throw Error('同屬性已有定位點，未覆蓋。')
+   if(propTarget(r.target)&&!props.has(r.scene+':'+r.target))throw Error('找不到道具')
+   seen.add(key)
+  }
+ }
+ function retainChannels(rows){
+  const props=new Set(rows.filter(r=>r.kind==='prop').map(r=>r.scene+':'+cueKey(r)))
+  return rows.filter(r=>!isChannel(r)||!propTarget(r.target)||props.has(r.scene+':'+r.target))
+ }
+ let channelTarget=actors[1],clipboardPoint,hasSourceChannels=false
+ const channels=new Map()
+ function indexChannels(){
+  channels.clear();hasSourceChannels=false
+  for(const r of changes)if(isChannel(r)&&r.scene===scene.id){
+   if(!actors.includes(r.target)&&!propTarget(r.target))hasSourceChannels=true
+   if(!channels.has(r.target))channels.set(r.target,new Map())
+   const map=channels.get(r.target)
+   if(!map.has(r.field))map.set(r.field,[])
+   map.get(r.field).push(r)
+  }
+ }
+ function applyChannels(target,state){
+  const t=stamp()
+  for(const [field,path] of channels.get(target)||[]){
+   const i=path.findLastIndex(r=>r.time<=t)
+   if(i<0)continue
+   const a=path[i],b=path[i+1]
+   if(discrete(field)){state[field]=!!a.value;continue}
+   let v=a.value
+   if(b&&b.mode!=='fixed'){
+    const start=clock.at(a.time).source,d=clock.at(b.time).source-start
+    const u=d?(clock.at(t).source-start)/d:(t-a.time)/(b.time-a.time)
+    v+=(b.value-v)*curves[b.mode][1](limit(u,0,1))
+   }
+   state[field]=field==='scale'?edRound(v):Math.round(v)
+  }
+  return state
+ }
+ function targetName(t){
+  if(actors.includes(t))return names[actors.indexOf(t)]
+  if(!propTarget(t))return sourceName(t)
+  const r=cues.find(r=>cueKey(r)===t)
+  return '道具 '+t.slice(5)+(r?' · '+titleOf(r.asset):'')
+ }
+ const channelLabel=r=>'◆ '+targetName(r.target)+' · '+spec(r.target,r.field)[0]+' '+r.value
+ const pathNow=()=>channels.get(channelTarget)?.get(fieldMenu.value)||[]
+ const pointNow=()=>pathNow().find(r=>r.time===stamp())
+ function focusChannel(r){
+  channelTarget=r.target;channelPanel.open=true;paint();fieldMenu.value=r.field;syncChannels()
+ }
+ function menuOptions(menu,keys,label){
+  const signature=JSON.stringify(keys.map(k=>[k,label(k)]))
+  if(menu.dataset.signature===signature)return
+  const old=menu.value
+  menu.dataset.signature=signature
+  menu.replaceChildren(...keys.map(k=>new Option(label(k),k)))
+  if(keys.includes(old))menu.value=old
+ }
+ for(const [mode,[title]] of Object.entries(curves))arrival.add(new Option(title,mode))
+ function railTime(x){
+  const rect=rail.getBoundingClientRect()
+  return edRound(limit((x-rect.left)/rect.width,0,1)*clock.length)
+ }
+ function diamond(r){
+  const b=button(rail,'◆',e=>{if(!e.detail)seek(r.time)})
+  b.title=r.time.toFixed(2)+' 秒 · '+r.value+' · '+curves[r.mode][0]
+  b.style.left=pct(r.time/clock.length)
+  press(b,r.time===stamp())
+  b.onpointerdown=e=>{
+   if(!e.isPrimary||e.button||playing||before)return
+   const start=e.clientX
+   b.setPointerCapture(e.pointerId)
+   const at=x=>edRound(limit(r.time+clock.length*(x-start)/rail.clientWidth,0,clock.length))
+   b.onpointermove=m=>{
+    b.style.left=pct(at(m.clientX)/clock.length)
+    textAt('chHint','移到 '+at(m.clientX).toFixed(2)+' 秒')
+   }
+   b.onpointercancel=()=>syncChannels()
+   b.onpointerup=m=>{
+    b.onpointermove=null
+    const t=Math.abs(m.clientX-start)<3?r.time:at(m.clientX)
+    if(t===r.time)return seek(t)
+    if(pathNow().some(k=>k.time===t)){syncChannels();notice('此處已有定位點，未移動。');return}
+    if(!changes.includes(r)||before||playing)return syncChannels()
+    commit(changes.map(k=>k===r?{...k,time:t}:k));seek(t)
+   }
+  }
+ }
+ function syncChannels(){
+  textAt('chTitle',targetName(channelTarget)+' · '+stamp().toFixed(2)+' 秒')
+  if(!channelPanel.open)return
+  Object.assign(el('chTime'),{max:clock.length,value:stamp()})
+  el('chTools').disabled=before||playing||!!drag
+  rail.style.setProperty('--now',pct(stamp()/clock.length))
+  if(before||playing||drag)return
+  const targets=[...new Set([...actors,...originals.keys(),...cues.filter(r=>r.kind==='prop').map(cueKey),...channels.keys()])]
+  if(!targets.includes(channelTarget))channelTarget=actors[selected]
+  textAt('chTitle',targetName(channelTarget)+' · '+stamp().toFixed(2)+' 秒')
+  menuOptions(targetMenu,targets,targetName);targetMenu.value=channelTarget
+  menuOptions(fieldMenu,fieldsFor(channelTarget),f=>spec(channelTarget,f)[0])
+  const f=fieldMenu.value,p=pointNow(),path=pathNow(),i=actors.indexOf(channelTarget)
+  const [,min,max,step=1]=spec(channelTarget,f)
+  let state=cast[i]||originals.get(channelTarget)?.row||sourceDefault
+  if(propTarget(channelTarget)){
+   const r=cues.find(r=>cueKey(r)===channelTarget),s=propState(r,stamp())
+   state={...s,flipY:s.a.flipY}
+  }
+  const v=applyChannels(channelTarget,{...state})[f]
+  Object.assign(numberBox,{min,max,step,value:p?.value??limit(edRound(Math.round((Number(v)||0)/step)*step),min,max)})
+  arrival.disabled=discrete(f)
+  arrival.value=p?.mode??(discrete(f)?'fixed':'smooth')
+  rail.replaceChildren();path.forEach(diamond)
+  textAt('chAdd',p?'更新 ◆':'新增 ◆')
+  el('chCopy').disabled=el('chDelete').disabled=!p
+  el('chPaste').disabled=!!p||clipboardPoint?.field!==f||clipboardPoint.target!==channelTarget||clipboardPoint.scene!==scene.id
+  el('chPrev').disabled=!path.some(r=>r.time<stamp())
+  el('chNext').disabled=!path.some(r=>r.time>stamp())
+  el('chBase').disabled=!!path.length
+  textAt('chHint',path.length+' 點 · '+(discrete(f)?'0 關、1 開，':'補間設在終點，')+'第一點起優先於舊面板。點軌道定位，拖 ◆ 改時間。')
+ }
+ function writePoint(t){
+  if(before||playing||drag)return
+  if(!numberBox.value||!numberBox.checkValidity()){numberBox.reportValidity();return}
+  const r={kind:'channel',scene:scene.id,target:channelTarget,field:fieldMenu.value,time:t,value:numberBox.valueAsNumber,mode:arrival.value}
+  try{readChannel(r)}catch{notice('請檢查屬性數值');return}
+  const old=pathNow().find(k=>k.time===t)
+  commit([...changes.filter(k=>k!==old),r])
+ }
+ el('chTime').onchange=e=>seek(e.target.valueAsNumber||0)
+ channelPanel.ontoggle=()=>paint()
+ targetMenu.onchange=()=>{channelTarget=targetMenu.value;syncChannels()}
+ fieldMenu.onchange=syncChannels
+ rail.onclick=e=>{if(e.target===rail&&!before&&!playing)seek(railTime(e.clientX))}
+ el('chAdd').onclick=()=>writePoint(stamp())
+ el('chBase').onclick=()=>{if(!pathNow().length)writePoint(0)}
+ numberBox.onchange=()=>{if(el('chAuto').checked)writePoint(stamp())}
+ el('chPrev').onclick=()=>seek(pathNow().findLast(r=>r.time<stamp()).time)
+ el('chNext').onclick=()=>seek(pathNow().find(r=>r.time>stamp()).time)
+ el('chDelete').onclick=()=>commit(changes.filter(r=>r!==pointNow()))
+ el('chCopy').onclick=()=>{clipboardPoint=pointNow();syncChannels()}
+ el('chPaste').onclick=()=>{if(!pointNow())commit([...changes,{...clipboardPoint,scene:scene.id,time:stamp()}])}
+
  try{
   storage=window.localStorage
   saved=storage.getItem(storageKey)
-  const raw=saved??storage.getItem(e25Key)??storage.getItem(e24Key)??storage.getItem(e22Key)??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
+  const raw=saved??storage.getItem(e26Key)??storage.getItem(e25Key)??storage.getItem(e24Key)??storage.getItem(e22Key)??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
   if(raw!==null)changes=unpack(raw)
   status(raw===null?'草稿只存於此瀏覽器':'已載入本機草稿')
  }catch{
@@ -4967,6 +5178,7 @@ function createEditor(){
   const length=clock?.length
   clock=editorClock(scene,changes)
   indexSources()
+  indexChannels()
   inkRows=changes.filter(r=>isInk(r)&&r.scene===scene.id)
   if(length!==clock.length||!stopAt){
    startAt=0;stopAt=clock.length;repeat=false;showRange()
@@ -5137,6 +5349,7 @@ function createEditor(){
     a.still=(a.still+Math.floor(age*fps*m.rate))%(sheet(i,a.pose).width/64)
    }
   }
+  if(!before)applyChannels(actors[i],a)
   cast[i]=a
   return a
  }
@@ -5252,6 +5465,7 @@ function createEditor(){
   syncProp()
   outlineProp()
   syncSource()
+  syncChannels()
   syncInk()
   el('edSeek').value=time
   textAt('edTime',time.toFixed(2)+' / '+clock.length.toFixed(2)+' s')
@@ -5306,13 +5520,13 @@ function createEditor(){
    const mark=document.createElement('i')
    mark.style.left=pct(row.time/clock.length)
    marks.append(mark)
-   button(line,row.time.toFixed(2)+' 秒',()=>{if(i>=0)select(i);seek(row.time);if(isSource(row))focusSource(row);else if(isInk(row))focusStroke(row);else if(row.end)loadCue(row)})
+   button(line,row.time.toFixed(2)+' 秒',()=>{if(i>=0)select(i);seek(row.time);if(isChannel(row))focusChannel(row);else if(isSource(row))focusSource(row);else if(isInk(row))focusStroke(row);else if(row.end)loadCue(row)})
    const label=document.createElement('span')
    const details=[row.to?curves[row.to.mode][0]:'',row.dx?'X '+signed(row.dx):'',row.dy?'Y '+signed(row.dy):'',row.flip?'翻轉':'',
     labels[row.pose],row.still!==null?'第 '+(row.still+1)+' 格':row.rate!==1?row.rate+' 倍':''].filter(Boolean)
    if(row.kind){
     line.classList.add(row.kind)
-    label.textContent=isSource(row)?sourceName(row.slot)+' · '+sourceAnchor(row)+' · '+(row.hidden?'隱藏':(row.asset?titleOf(row.asset)+' ':'')+'偏移 '+row.dx+', '+row.dy):
+    label.textContent=isChannel(row)?channelLabel(row):isSource(row)?sourceName(row.slot)+' · '+sourceAnchor(row)+' · '+(row.hidden?'隱藏':(row.asset?titleOf(row.asset)+' ':'')+'偏移 '+row.dx+', '+row.dy):
      isWait(row)?(names[i]||'兩人')+' · 待機 '+row.duration+' 秒':cueTitle(row)+' 至 '+row.end+' 秒'
    }else label.textContent=(row.to?'◆ '+row.to.x+', '+row.to.y+'　':'')+names[i]+'　'+(details.join(' · ')||'恢復原演出')
    line.append(label)
@@ -5337,6 +5551,8 @@ function createEditor(){
   notice('');listChanges();paint();save()
  }
  function commit(next){
+  next=retainChannels(next)
+  try{checkChannels(next)}catch(e){notice(e.message);return}
   next.sort(sort)
   if(propCount(next)>5000){notice('已達 5,000 點，請先匯出並精簡修改。');paint();return}
   if(pack(next)===pack(changes)){paint();return}
@@ -5399,6 +5615,7 @@ function createEditor(){
  }
  function select(i){
   pause()
+  channelTarget=actors[i]
   selected=i;lastHold=undefined
   if(poseOwner!==i){
    poseOwner=i
@@ -5438,7 +5655,7 @@ function createEditor(){
   retime()
   el('edReturn').href='?story=collection&scene='+id+'#cabin'
   for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
-  document.title='日子小島 · 演出編輯器 E2.6｜'+scene.title
+  document.title='日子小島 · 演出編輯器 E2.7a｜'+scene.title
   select(pos?.selected??1);compare(false)
   if(location.protocol!=='file:')history.replaceState(null,'','?story=editor&scene='+encodeURIComponent(id)+'#cabin')
  }
@@ -5547,7 +5764,7 @@ function createEditor(){
  el('edDownload').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([pack(changes)],{type:'application/json'}))
-  a.download='island-E2.6-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
+  a.download='island-E2.7a-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
@@ -5565,7 +5782,7 @@ function createEditor(){
    const first=next[0]
    if(first){open(first.scene);select(Math.max(0,actors.indexOf(first.actor)));seek(first.time)}
    notice('已載入 '+propCount(next)+' 個修改點。')
-  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.6 修改檔。原草稿已保留。')}
+  }catch{notice('無法匯入，請使用同一基準的 E1 至 E2.7a 修改檔。原草稿已保留。')}
  }
  for(const id of pinned){
   const s=catalog.get(id)
