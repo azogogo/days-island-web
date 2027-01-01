@@ -570,6 +570,11 @@ body.directing{background:#f4f1e7;color:#263e36}
  #studio #edStops button{flex:none}
  #studio #edSeek{min-height:28px;touch-action:none}
 }
+
+#studio .xyFolded,#studio #edPropLock[hidden]{display:none!important}
+#studio .coords{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:center}
+#studio .coords:has(.xyFolded){grid-template-columns:auto auto}
+#studio :is(#actorXY,#sourceXY,#propXY,#channelXY){padding-inline:6px;white-space:nowrap}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -775,7 +780,8 @@ body.directing{background:#f4f1e7;color:#263e36}
     <fieldset id="edObjectFields">
      <div class="tools">
       <select id="edObject" aria-label="選取原物件"></select>
-      <select id="edObjectMode" aria-label="修改範圍"><option value="base">整幕微調</option><option value="pin">此刻定位</option></select>
+      <button id="edSourceLock" type="button" title="只鎖舞台選取與拖曳，仍可從清單編輯。重新整理後解除。">🔓 鎖定</button>
+      <select id="edObjectMode" aria-label="修改範圍"><option value="base">整段偏移（整幕）</option><option value="pin">在這一秒設定位點</option></select>
       <button id="edObjHide">隱藏</button><button id="edObjPick">圖鑑換圖</button>
      </div>
      <div class="tools">
@@ -812,6 +818,7 @@ body.directing{background:#f4f1e7;color:#263e36}
     <summary>道具、特效、表情與對白</summary>
     <div class="tools">
      <select id="edCue" aria-label="新增或調整演出"></select>
+     <button id="edPropLock" type="button" title="只鎖舞台選取與拖曳，仍可從清單編輯。重新整理後解除。">🔓 鎖定</button>
      <button id="edNew">新增圖層</button>
     </div>
     <div class="tools" id="edPropTools">
@@ -3814,6 +3821,37 @@ function createEditor(){
   textAt('edSaved',message)
   if(warning)notice(message)
  }
+ // UI only. A prop slot can be reused after removal or draft replacement.
+ const stageLocks=new Set()
+ const lockId=(target,id=scene.id)=>id+'|'+target
+ const locked=target=>stageLocks.has(lockId(target))
+ const lockMark=target=>locked(target)?'🔒 ':''
+ function showLock(id,target){
+  const b=el(id)
+  b.hidden=!target
+  press(b,!!target&&locked(target))
+  b.textContent=target&&locked(target)?'🔒 解鎖':'🔓 鎖定'
+ }
+ function toggleLock(target){
+  if(!target||drag||before)return
+  if(locked(target))stageLocks.delete(lockId(target))
+  else stageLocks.add(lockId(target))
+  paint()
+ }
+ for(const [id,x,y] of [['actorXY','edX','edY'],['sourceXY','edObjdx','edObjdy'],['propXY','edPX','edPY'],['channelXY','chValue']]){
+  const b=document.createElement('button')
+  b.id=id;b.type='button'
+  const fields=y?[el(x).parentElement,el(y).parentElement]:[el(x)]
+  b.setAttribute('aria-controls',y?x+' '+y:x)
+  fields[0].before(b)
+  function expand(open){
+   b.setAttribute('aria-expanded',open)
+   b.textContent=(open?'▾':'▸')+' X/Y'
+   for(const field of fields)field.classList.toggle('xyFolded',!open)
+  }
+  b.onclick=()=>expand(b.getAttribute('aria-expanded')!=='true')
+  expand(true)
+ }
   // All selectors use the art already included in this particular build.
  const assets=Object.keys(art).filter(k=>/^(prop|fx)_/.test(k))
  const icons=Object.keys(art).filter(k=>k.startsWith('emote_')).map(k=>k.slice(6))
@@ -3925,20 +3963,19 @@ function createEditor(){
   }
   return line
  }
- function startPropDrag(e,x,y,scale){
-  if(!el('edLayers').open)return false
-  const box=boxes.findLast(b=>{
+ function propHits(x,y){
+  return boxes.filter(b=>{
    const rad=b.angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad),dx=x-b.x,dy=y-b.y
    return Math.abs(dx*c+dy*s)<=Math.max(9,b.w/2)&&Math.abs(dy*c-dx*s)<=Math.max(9,b.h/2)
   })
-  if(!box)return false
-  const prop=box.r
+ }
+ function startPropDrag(e,prop,scale){
+  sourcePanel.open=false
   const k=propAt(prop,stamp())
   if(cueKey(prop)===activeCue)k.mode=value('Curve')
   loadCue(prop)
   drag={pid:e.pointerId,x:e.clientX,y:e.clientY,scale,prop,keyframe:k,patch:prop}
   stage.setPointerCapture(e.pointerId)
-  return true
  }
  function moveProp(e){
   const {prop,x,y,scale,keyframe:k}=drag
@@ -3968,13 +4005,14 @@ function createEditor(){
   cues=getCues()
   const menu=el('edCue')
   menu.replaceChildren(new Option('＋ 道具或特效','prop'),new Option('＋ 表情','face'))
-  for(const r of cues)menu.add(new Option(r.time.toFixed(2)+' 秒　'+cueTitle(r),cueKey(r)))
+  for(const r of cues)menu.add(new Option(lockMark(cueKey(r))+r.time.toFixed(2)+' 秒　'+cueTitle(r),cueKey(r)))
   loadCue(cues.find(r=>cueKey(r)===activeCue)||'prop',false)
  }
  function loadCue(item,reveal=true){
   const r=typeof item==='object'?item:null,kind=r?.kind||item
   activeCue=r?cueKey(r):kind
   if(reveal&&r?.kind==='prop'){channelTarget=activeCue;syncChannels()}
+  showLock('edPropLock',r?.kind==='prop'?activeCue:null)
   put('Cue',activeCue)
   if(reveal)el('edLayers').open=true
   el('edPropTools').hidden=kind!=='prop'
@@ -3994,6 +4032,13 @@ function createEditor(){
  el('edLayers').ontoggle=()=>{
   if(el('edLayers').open){pause();paint();if(!activeCue.includes('/'))loadCue(activeCue)}
   else propOutline.hidden=true
+ }
+ el('edPropLock').onclick=()=>{
+  if(!activeCue.startsWith('prop/'))return
+  toggleLock(activeCue)
+  showLock('edPropLock',activeCue)
+  const option=el('edCue').selectedOptions[0]
+  option.textContent=lockMark(activeCue)+option.textContent.replace(/^🔒 /,'')
  }
  el('edNew').onclick=()=>loadCue('prop')
  el('edAsset').onchange=assetTile
@@ -4636,6 +4681,7 @@ function createEditor(){
   return {kind,scene,slot,time,dx,dy,scale,angle,flip,flipY,follow,turn,hidden,asset,cell,mode}
  }
  const sourceTracks=new Map(),originals=new Map(),instances=new Map()
+ let probeSources=false
  let preferSelected=false,chosen='',menuSignature='',fieldSignature='',tracking=false
  function indexSources(){
   sourceTracks.clear()
@@ -4680,7 +4726,7 @@ function createEditor(){
  function startSources(){
   carried.length=0
   originals.clear();instances.clear()
-  tracking=!before&&(sourcePanel.open||sourceTracks.size>0||hasSourceChannels||channelPanel.open)
+  tracking=!before&&(probeSources||sourcePanel.open||sourceTracks.size>0||hasSourceChannels||channelPanel.open)
  }
  function nextSlot(key){
   const n=(instances.get(key)||0)+1
@@ -4736,7 +4782,7 @@ function createEditor(){
   let W=w,H=h
   if(replace){W=widthOf(img);H=art[img].height}
   const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
-  if(primary&&(sourcePanel.open||channelPanel.open)&&!playing){
+  if(primary&&(probeSources||sourcePanel.open||channelPanel.open)&&!playing){
    const hSign=flip?-1:1,vSign=row.flipY?-1:1
    const width=row.scale*(Math.abs(m.a*c*hSign-m.b*s*vSign)*W+Math.abs(m.c*c*hSign-m.d*s*vSign)*H)
    const height=row.scale*(Math.abs(m.a*s*hSign+m.b*c*vSign)*W+Math.abs(m.c*s*hSign+m.d*c*vSign)*H)
@@ -4772,13 +4818,14 @@ function createEditor(){
   fields.disabled=before||playing||!!drag
   if(before||playing){textAt('edObjectCount',before?'原版對照':'播放中');return}
   const keys=[...new Set([...originals.keys(),...sourceTracks.keys()])]
-  const signature=keys.map(k=>k+(originals.has(k)?'+':'-')+(sourceTracks.has(k)?'*':'')).join()
+  const signature=keys.map(k=>lockMark(k)+k+(originals.has(k)?'+':'-')+(sourceTracks.has(k)?'*':'')).join()
   if(signature!==menuSignature){
    menuSignature=signature
    sourceMenu.replaceChildren()
-   for(const k of keys)sourceMenu.add(new Option(sourceName(k)+(originals.has(k)?'':'（未入鏡）')+(sourceTracks.has(k)?' •':''),k))
+   for(const k of keys)sourceMenu.add(new Option(lockMark(k)+sourceName(k)+(originals.has(k)?'':'（未入鏡）')+(sourceTracks.has(k)?' •':''),k))
   }
   if(!keys.includes(chosen))chooseSource(keys.find(k=>Object.hasOwn(drawings,k.split(':')[0]))||keys.find(k=>k.startsWith('prop_'))||keys[0]||'')
+  showLock('edSourceLock',chosen)
   sourceMenu.value=chosen
   textAt('edObjectCount','此刻 '+originals.size+' 件')
   fields.hidden=!chosen
@@ -4833,8 +4880,8 @@ function createEditor(){
   textAt('edObjectTip',!box?'此刻未入鏡，可用下方時間點回到修改處。':row.hidden?'物件已隱藏，虛線框標示原位置。':
    holding?'手持中，可直接拖曳對齊手部。物件與角色同時入鏡時顯示。':
    state.follow==='screen'?'已放下，物件停在舞台座標。按「回原路徑」接回原本的動作。':
-   pin?'從此刻記錄偏移。兩點間沿原路徑補間，圖素與隱藏在定位點切換。':
-    '拖曳或按方向鍵微調本幕整段。只改這一件，保留原動作與出場時間。')
+   pin?'在目前秒數記錄偏移。首點前不變，兩點間依到達方式變化，末點後沿用最後偏移。':
+    '整段沿原路徑偏移。例如 X 設 10，這件物件從頭到尾都向右移 10 像素。')
  }
  function sourceEdit(fields){
   if(!chosen||before||drag||playing)return
@@ -4843,11 +4890,14 @@ function createEditor(){
   try{readSource(row,new Set())}catch{notice('請確認偏移、倍率、角度及圖格。');return}
   commit([...changes.filter(r=>!isSource(r)||r.scene!==scene.id||r.slot!==chosen||r.time!==time),row])
  }
- function sourceDrag(e,x,y,scale){
+ function sourceHits(x,y){
   const list=[...originals].reverse()
   const hit=([k,b])=>!b.row.hidden&&Math.abs(x-b.X)<=Math.max(5,b.width/2)&&Math.abs(y-b.Y)<=Math.max(5,b.height/2)
-  const match=list.find(v=>hit(v)&&v[0]===chosen&&preferSelected)||list.find(hit)
-  if(!match)return
+  return list.filter(hit)
+ }
+ function sourceDrag(e,match,scale){
+  el('edLayers').open=false
+  sourcePanel.open=true
   channelTarget=match[0]
   if(chosen!==match[0])chooseSource(match[0])
   drag={source:chosen,pid:e.pointerId,x:e.clientX,y:e.clientY,scale,base:match[1].row,patch:match[1].row}
@@ -4869,6 +4919,7 @@ function createEditor(){
  sourcePanel.ontoggle=()=>{if(sourcePanel.open){pause();inkPanel.open=false;el('edLayers').open=false}paint()}
  el('edLayers').addEventListener('toggle',()=>{if(el('edLayers').open)sourcePanel.open=false})
  inkPanel.addEventListener('toggle',()=>{if(inkPanel.open)sourcePanel.open=false})
+ el('edSourceLock').onclick=()=>toggleLock(chosen)
  sourceMenu.onchange=()=>{chooseSource(sourceMenu.value);preferSelected=true;paint()}
  sourceMode.onchange=()=>paint()
  el('edObjSave').onclick=()=>sourceEdit({dx:num('Objdx'),dy:num('Objdy'),scale:num('Objscale'),
@@ -5197,6 +5248,9 @@ function createEditor(){
    const r=cues.find(r=>cueKey(r)===channelTarget)
    state=directProp(r)
   }
+  const xy=['x','y','dx','dy'].includes(f)
+  el('channelXY').hidden=!xy
+  numberBox.classList.toggle('xyFolded',xy&&el('channelXY').getAttribute('aria-expanded')==='false')
   numberBox.hidden=switched(f)
   choiceBox.hidden=!switched(f)
   arrival.hidden=discrete(f)
@@ -5814,20 +5868,25 @@ function createEditor(){
   el('edRedo').disabled=before||!future.length
  }
  function signed(v){return (v>0?'+':'')+v}
- function apply(next){
+ function apply(next,replace=false){
+  if(replace)stageLocks.clear()
+  if(stageLocks.size){
+   const alive=new Set(next.filter(r=>r.kind==='prop').map(r=>lockId(cueKey(r),r.scene)))
+   for(const id of stageLocks)if(id.includes('|prop/')&&!alive.has(id))stageLocks.delete(id)
+  }
   changes=next;retime()
   notice('');listChanges();paint();save()
  }
- function commit(next){
+ function commit(next,replace=false){
   next=retainChannels(next)
   try{checkChannels(next)}catch(e){notice(e.message);return}
   next.sort(sort)
   if(propCount(next)>5000){notice('已達 5,000 點，請先匯出並精簡修改。');paint();return}
   if(pack(next)===pack(changes)){paint();return}
-  past.push({changes,id:scene.id,selected,time})
+  past.push({replace,changes,id:scene.id,selected,time})
   if(past.length>80)past.shift()
   future.length=0
-  apply(next)
+  apply(next,replace)
  }
  function edit(fields){
   if(before||drag)return
@@ -5853,7 +5912,7 @@ function createEditor(){
   pause()
   const step=from.pop()
   to.push({...step,changes})
-  apply(step.changes)
+  apply(step.changes,step.replace)
   if(step.id!==scene.id)open(step.id)
   select(step.selected)
   seek(step.time)
@@ -5960,15 +6019,37 @@ function createEditor(){
   pause();paint()
   const rect=ctx.canvas.getBoundingClientRect(),scale=480/rect.width
   const x=(e.clientX-rect.left)*scale,y=(e.clientY-rect.top)*scale
-  if(sourcePanel.open)return sourceDrag(e,x,y,scale)
-  if(pickStroke(x,y)||startPropDrag(e,x,y,scale))return
+  // Keep the active inspector's picking order. Cross panels only through a lock.
+  let throughProp=false
+  if(sourcePanel.open){
+   const hits=sourceHits(x,y)
+   if(!hits.length)return
+   const match=hits.find(([k])=>preferSelected&&k===chosen&&!locked(k))||hits.find(([k])=>!locked(k))
+   if(match)return sourceDrag(e,match,scale)
+  }else if(pickStroke(x,y))return
+  if(sourcePanel.open||el('edLayers').open){
+   const hits=propHits(x,y)
+   const box=hits.findLast(b=>!locked(cueKey(b.r)))
+   if(box)return startPropDrag(e,box.r,scale)
+   throughProp=!sourcePanel.open&&hits.length>0
+  }
   const options=[selected,1-selected].filter(i=>{
    const a=cast[i]
    return a.alpha>.05&&Math.abs(a.x-x)<=24&&y>=a.y-55&&y<=a.y+6
   })
-  if(!options.length)return
+  if(!options.length){
+   if(throughProp){
+    // Collect original hit boxes for this click only, never during playback.
+    probeSources=true
+    try{render()}finally{probeSources=false}
+    const hit=sourceHits(x,y).find(([k])=>!locked(k))
+    if(hit)sourceDrag(e,hit,scale)
+   }
+   return
+  }
   const dist=i=>Math.hypot(cast[i].x-x,cast[i].y-23-y)
   const i=options.sort((a,b)=>dist(a)-dist(b))[0]
+  sourcePanel.open=false
   drag={pid:e.pointerId,x:e.clientX,y:e.clientY,a:cast[i],scale}
   stage.setPointerCapture(e.pointerId)
   select(i)
@@ -6017,6 +6098,7 @@ function createEditor(){
   e.preventDefault()
   const a=cast[selected],step=e.shiftKey?5:1
   if(sourcePanel.open){
+   if(locked(chosen))return
    const v=originals.get(chosen)?.row||sourceState(chosen)
    return sourceEdit({dx:limit(v.dx+step*d[0]*origin(v).sign,-480,480),dy:limit(v.dy+step*d[1],-240,240)})
   }
@@ -6046,7 +6128,8 @@ function createEditor(){
    if(file.size>3000000)throw Error()
    const next=unpack(await file.text())
    if(changes.length&&!confirm('匯入 '+propCount(next)+' 個修改點會替換全部草稿。要繼續嗎？'))return
-   commit(next)
+   stageLocks.clear()
+   commit(next,true)
    const first=next[0]
    if(first){open(first.scene);select(Math.max(0,actors.indexOf(first.actor)));seek(first.time)}
    notice('已載入 '+propCount(next)+' 個修改點。')
