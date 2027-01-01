@@ -152,6 +152,37 @@ nav button[aria-current]:hover:enabled{background:#305545}
 @media(min-width:681px){
  .controls:has(#choice:enabled) #manual{min-width:calc(3.5em + 30px)}
 }
+
+/* Natural life has no clock. Seeded rehearsals keep their timing tools. */
+.living :is(.track,#time),body:not(.companion) :is(#corner,#leaveView){display:none}
+#accompany{flex:none}
+body.companion{overflow:hidden;background:#192e27}
+.companion main{visibility:hidden}
+.companion #controls>section{
+ visibility:visible;position:fixed;inset:0;z-index:10;height:100vh;height:100dvh;
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);
+ padding:calc(52px + var(--t)) env(safe-area-inset-right) calc(6px + var(--b)) env(safe-area-inset-left);
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ background:#192e27;border:0;border-radius:0;box-shadow:none
+}
+.companion #stage{
+ padding-top:0!important;flex:none;width:min(100%,calc(200vh - 224px));
+ width:min(100%,calc(200dvh - 224px - 2 * (var(--t) + var(--b))))
+}
+.companion :is(.top,.track,.bottom>.row),.companion .controls>:is(select,label,#skip,#manual,#exit){display:none}
+.companion .bottom{padding:8px 0 0;flex:none}
+.companion .controls{margin:0;display:flex;flex-wrap:nowrap;gap:6px}
+.companion .controls button{padding:6px 10px;min-height:44px;font-size:14px}
+.companion .controls button:focus-visible{outline:3px solid #ffc56b;outline-offset:2px}
+.companion:not(.awake) .controls button:where(:not(#next,#corner)):not(:focus-visible){opacity:.72}
+.companion:not(.awake) #corner:not(:focus-visible){opacity:0;pointer-events:none}
+@media(min-width:760px){
+ .companion.corner #controls>section{align-items:flex-end;justify-content:flex-end;padding-right:18px}
+ .companion.corner #stage{max-width:440px}
+ .companion.corner .bottom{width:min(440px,100%)}
+ .companion.corner .controls{justify-content:center}
+}
+@media(max-width:759px){.companion #corner{display:none}}
 #openStudio{font-size:14px;color:#225a4b;font-weight:bold}
 body.directing{background:#f4f1e7;color:#263e36}
 #studio{--pine:#205748;--edge:#d7d6c4;--muted:#627367;max-width:1232px;margin:auto;padding:18px 24px 32px;font-size:15px;line-height:1.5}
@@ -438,7 +469,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 <button type="button" disabled id="tab-rain">雨天反例</button>
 <button type="button" disabled id="tab-cabin">木屋與美術試看</button>
 </nav>
-<div class="guide"><span id="modeLabel"></span><label class="fx"><input type="checkbox" id="environmentFX" checked>白氣與腳印</label><button id="again" hidden>從木屋重看</button></div>
+<div class="guide"><span id="modeLabel"></span><button id="accompany" hidden>陪伴模式</button><label class="fx"><input type="checkbox" id="environmentFX" checked>白氣與腳印</label><button id="again" hidden>從木屋重看</button></div>
 <p id="volatile" hidden>此預覽不允許儲存，進度只在本頁暫存。重新整理或關閉後會清除。</p>
 
 <div id="info" role="status"><span id="message">正在準備木屋…</span>
@@ -460,6 +491,8 @@ body.directing{background:#f4f1e7;color:#263e36}
 <button id="next" hidden>下一句</button><button id="exit" hidden>回到生活</button>
 <label for="choice">下次安排</label>
 <select id="choice"><option value="">自由安排</option><option value="stay">留家一次</option><option value="woods">森林溪谷</option><option value="sea">南方海岸</option><option value="snow">北國雪山</option></select>
+<button id="corner" aria-pressed="false">縮小</button>
+<button id="leaveView">返回</button>
 </div></div>
 <div id="review" class="bottom art-controls" hidden>
 <div class="row">
@@ -7191,6 +7224,12 @@ function draw(state=p){
 }
 
 function profileUI(busy){
+ const natural=!fixture&&!preview
+ document.body.classList.toggle('living',natural&&!seeded)
+ el('status').hidden=natural&&!seeded&&!!p.pending
+ el('accompany').hidden=!natural
+ el('accompany').disabled=busy
+ if(busy||!natural)leaveCompanion()
  const title=fixture?fixture.label+'，試看不計次':seeded?'自然抽選 · 種子 '+initialSeed:'自由安排 · 獨立試玩存檔'
  textAt('modeLabel',title)
  const opening=sceneById(book.lastOpening)
@@ -7264,6 +7303,10 @@ async function switchMode(id,updateAddress=true){
   }
   session.abort()
  }
+ leaveCompanion()
+ document.body.classList.remove('living')
+ el('status').hidden=false
+ el('accompany').hidden=true
  session=new AbortController()
  const {signal}=session
  chooseProfile(id)
@@ -7326,6 +7369,44 @@ function importMessage(current,incoming){
   (fewer?'匯入手帳有些紀錄比目前少，請先核對。\n':'')+
   '確定後會整份取代目前手帳，並從木屋重新開始。取消會保留原手帳與旅程。正式版不受影響。'
 }
+
+// Presentation only. Keep the original canvas, speech and playback buttons.
+let companionScroll=null,fadeControls
+function wakeControls(){
+ if(!companionScroll)return
+ document.body.classList.add('awake')
+ clearTimeout(fadeControls)
+ fadeControls=setTimeout(()=>document.body.classList.remove('awake'),2400)
+}
+function leaveCompanion(){
+ if(!companionScroll)return
+ clearTimeout(fadeControls)
+ document.body.classList.remove('companion','awake','corner')
+ el('corner').setAttribute('aria-pressed','false')
+ textAt('corner','縮小')
+ el('accompany').focus({preventScroll:true})
+ window.scrollTo(...companionScroll)
+ companionScroll=null
+}
+el('accompany').onclick=()=>{
+ companionScroll=[scrollX,scrollY]
+ document.body.classList.add('companion')
+ el('pause').focus({preventScroll:true})
+ wakeControls()
+}
+el('leaveView').onclick=leaveCompanion
+el('corner').onclick=()=>{
+ const small=document.body.classList.toggle('corner')
+ el('corner').setAttribute('aria-pressed',String(small))
+ textAt('corner',small?'放大':'縮小')
+}
+for(const event of ['pointermove','pointerdown','focusin'])
+ document.addEventListener(event,wakeControls)
+document.addEventListener('keydown',event=>{
+ if(!companionScroll)return
+ if(event.key==='Escape')leaveCompanion()
+ else wakeControls()
+})
 
 const labels={home:'木屋日常',stay:'留在家裡',depart:'出門',trail:'去程',camp:'露營',
  visit:'抵達',leave:'臨行',back:'歸途',returnHome:'回家'}
