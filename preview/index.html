@@ -192,7 +192,7 @@ body.directing{background:#f4f1e7;color:#263e36}
 #studio :is(button.accent,button[aria-pressed=true]){background:var(--pine);border-color:var(--pine);color:#fff}
 #studio :is(button.accent,button[aria-pressed=true]):enabled:hover{background:#306953}
 #studio :focus-visible{outline:3px solid #e58c35;outline-offset:1px}
-#studio :is(.mast,.brand,.actions,.stack,.strip,.line,.transport,.jump,.editRow,.actors,#edFrames){display:flex;align-items:center;gap:7px}
+#studio :is(.mast,.brand,.actions,.stack,.strip,.line,.transport,.jump,.editRow,.actors),#studio #edFrames{display:flex;align-items:center;gap:7px}
 #studio :is(.mast,.strip,.line,.editRow){justify-content:space-between}
 #studio .brand{font-size:17px;gap:11px}
 #studio .brand svg{width:32px}
@@ -457,6 +457,119 @@ body.directing{background:#f4f1e7;color:#263e36}
 #chChoice,#chTarget{max-width:100%}
 #chSwitch{color:var(--pine);font-size:13px}
 #chTools [hidden]{display:none}
+
+/* The canvas and the time ruler share a fixed work area. Only the lane
+   list and the property column need to scroll on a desktop. */
+#edProperties{min-width:0}
+#studio .inspect{position:static}
+#edProperties .repeat{margin:12px}
+#edProperties .line{flex-wrap:wrap}
+#edProperties #edScenes{gap:5px}
+#edProperties #edScenes button{display:block;text-align:center;min-width:0;padding:4px}
+#edProperties #edScenes canvas{width:100%;max-width:110px;margin:auto}
+#edProperties #edScenes span{font-size:14px}
+#edProperties #edScenes small{letter-spacing:0}
+#edProperties .tools label{flex-shrink:0;max-width:100%}
+#edProperties select{max-width:100%}
+#edProperties #edObject{flex:1 1 135px}
+#edProperties #edObjCoord{white-space:nowrap}
+#edProperties summary{line-height:24px}
+#edProperties #edLayers{background:#fffdf6}
+#edProperties #edChannels{margin:0 0 6px}
+@media(min-width:761px) and (min-height:620px),
+      (min-width:960px) and (min-height:540px){
+ #studio{max-width:1680px;height:100vh;height:100dvh;padding:10px 16px 12px;display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:18px}
+ #studio .mast{display:contents}
+ #studio .actions{grid-area:1/3}
+ #studio .chooser{grid-area:1/2;flex-wrap:nowrap;margin:0}
+ #studio #edSearch{width:135px}
+ #studio #edScene{min-width:0}
+ #studio #edTotal{white-space:nowrap;font-size:12px}
+ #studio #edNotice{grid-area:2/1/3/-1;margin:4px 0 0;padding:3px 12px;max-height:30px;overflow:auto;font-size:14px}
+ #studio .desk{grid-area:3/1/4/-1;grid-template-columns:minmax(0,1fr) clamp(365px,33vw,472px);
+  gap:12px;align-items:stretch;min-height:0;margin-top:10px;grid-template-rows:minmax(0,1fr)}
+ #edProperties,.trackScroll{overflow:auto;overscroll-behavior:contain;min-height:0}
+ #edProperties{scrollbar-gutter:stable;scroll-padding:8px}
+ #edProperties #edRows{max-height:none;overflow:visible}
+ #edProperties :is(#edObjects,#edLayers,#edInk){padding:9px 12px;border:1px solid var(--edge);border-radius:9px;margin:0 0 6px}
+ #edProperties summary{font-size:15px}
+ #edProperties details[open] summary{color:var(--pine);border-bottom:1px solid var(--edge);padding-bottom:5px}
+ #edProperties .tools{gap:6px;margin:8px 0}
+ #edProperties .tools button{padding-inline:8px}
+ #edProperties .tools select{padding-inline:5px}
+ #edProperties #edObjectFields input[type=number]{width:66px;padding-inline:5px}
+ #edProperties #edObjCoord{font-size:12px}
+ #edProperties .repeat{margin:12px}
+ #studio .work{container-type:inline-size;display:flex;flex-direction:column;min-height:0}
+ #studio .work>*{flex:none}
+ #studio .work .trackScroll{flex:1 0 96px;min-height:0;padding:4px 0;background:#faf9ef;border-block:1px solid var(--edge)}
+ #studio .strip,#studio .transport,#studio .precision{padding:5px 12px;gap:6px}
+ #studio .strip{background:#faf9ef}
+ #studio .transport{padding-bottom:0}
+ #studio #edDisplay{order:0;width:auto}
+ #studio .frameTools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ #studio #edScreen{container-type:size;background:#213c35;flex:0 1 auto;height:50cqw;min-height:0}
+ #studio #stage{width:min(100%,200cqh);margin:auto}
+ #studio #edDialogue{padding:4px 10px;min-height:29px;max-height:50px;overflow:auto}
+ #studio .rail{margin-bottom:0}
+ #studio #edSeek{min-height:28px;touch-action:none}
+ #studio .motionLegend{padding:4px 14px;gap:10px}
+ #studio .jump{margin-top:4px}
+ #studio #edStops{padding:0 12px 6px;flex-wrap:nowrap;overflow:auto;white-space:nowrap}
+ #studio .jump button{flex:none}
+ #studio #edTimeline{margin-bottom:4px}
+ #edTime{font-variant-numeric:tabular-nums}
+}
+@media(min-width:761px) and (max-width:959px) and (min-height:620px),
+      (min-width:960px) and (max-width:1199px) and (min-height:540px){
+ #studio{padding-inline:9px;column-gap:10px}
+ #studio .brand span,#studio #edTotal{display:none}
+ #studio .strip{padding-inline:6px;gap:3px}
+ #studio .motionLegend span{display:none}
+ #studio .strip button,#studio #edDisplay button{padding-inline:6px}
+ #studio .stack{gap:4px}
+ #studio #edSearch{width:112px}
+}
+@media(min-width:761px) and (max-width:959px) and (min-height:620px){
+ #studio{grid-template-columns:1fr auto;grid-template-rows:auto auto auto minmax(0,1fr);gap:4px;padding:6px}
+ #studio .actions{grid-area:1/2}
+ #studio .chooser{grid-area:2/1/3/-1}
+ #studio #edNotice{grid-area:3/1/4/-1}
+ #studio .desk{grid-area:4/1/5/-1;grid-template-columns:minmax(0,1fr) 300px;gap:6px;margin-top:0}
+ #studio #edDisplay{order:1;width:100%}
+ #studio .transport button{padding-inline:5px}
+ #studio .precision small{display:none}
+ #studio .precision input{width:68px}
+ #studio .work .trackScroll{flex-basis:68px}
+}
+/* Short desktop viewports keep the same controls and hit targets.
+   Reserve two visible lanes and give the remaining height to the stage. */
+@media(min-width:960px) and (min-height:540px) and (max-height:619px){
+ #studio{padding-block:4px}
+ #studio .desk{margin-top:4px}
+ #studio .strip,#studio .transport,#studio .precision{padding-block:2px}
+ #studio .frameTools{flex-wrap:nowrap}
+ #studio .motionLegend{padding:2px 10px}
+ #studio .motionLegend span{display:none}
+ #studio .work .trackScroll{flex-basis:64px}
+ #studio #edStops{margin-top:2px;padding-bottom:2px}
+}
+@media(max-width:760px),(max-height:539px),(max-width:959px) and (max-height:619px){
+ #studio .desk{display:block}
+ #edProperties{margin-top:10px}
+ #studio .trackScroll{max-height:220px;overflow:auto;padding:4px 0}
+}
+/* Portrait phones keep the stage above a scrollable inspector. In a
+   short viewport, fall back to normal document scrolling. */
+@media(max-width:760px) and (min-height:700px){
+ #edProperties{max-height:42dvh;overflow:auto;scroll-padding:6px}
+ #studio .trackScroll{max-height:86px}
+ #studio .motionLegend{padding:3px 8px}
+ #studio #edStops{flex-wrap:nowrap;overflow:auto;white-space:nowrap;padding-block:4px}
+ #studio #edStops button{flex:none}
+ #studio #edSeek{min-height:28px;touch-action:none}
+}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -583,7 +696,6 @@ body.directing{background:#f4f1e7;color:#263e36}
  </div>
  <svg id="edRoute" aria-hidden="true" viewBox="0 0 480 240"></svg>
  <div id="edNotice" role="status" hidden></div>
- <div id="edScenes" aria-label="選擇試演"></div>
  <div class="chooser">
   <input id="edSearch" type="search" placeholder="搜尋幕號或名稱" aria-label="搜尋演出">
   <select id="edScene" aria-label="全部場次"></select>
@@ -603,6 +715,41 @@ body.directing{background:#f4f1e7;color:#263e36}
    </div>
    <div id="edScreen"></div>
    <div id="edDialogue" hidden></div>
+   <dialog id="edLibrary" aria-labelledby="edLibTitle">
+    <div class="line"><h2 id="edLibTitle">道具圖鑑</h2><button id="edCloseLibrary">關閉 ✕</button></div>
+    <p id="edLibraryNote" role="status"></p>
+    <div class="stack"><input id="edFind" type="search" placeholder="搜尋名稱，例如書、杯子、白氣" aria-label="搜尋圖素"><small id="edFound"></small></div>
+    <div id="edTabs" class="tools" role="group" aria-label="圖素分類"></div>
+    <div id="edShelf"></div>
+   </dialog>
+   <div class="transport">
+    <button id="edPlay" class="accent">▶ 播放</button>
+    <button id="edStart">回開頭</button><button id="edSlow" aria-pressed="false">半速</button>
+    <button id="edBrowse">＋ 道具圖鑑</button>
+    <output id="edTime" for="edSeek"></output>
+   </div>
+   <div class="frameTools">
+    <div class="precision">
+    <button id="edPrevFrame" aria-label="上一格">◀ 上一格</button>
+    <label>第<input id="edFrame" type="number" min="0" step="1" aria-label="影格編號">格</label>
+    <button id="edNextFrame" aria-label="下一格">下一格 ▶</button>
+    <label><input id="edAt" type="number" min="0" step="0.01" aria-label="指定秒數">秒</label>
+    <small>30 格／秒</small>
+   </div>
+   <div class="motionLegend">
+    <span>拖曳 ◆ 位置或 ● 動作改時間</span>
+    <label><input id="edTrace" type="checkbox" checked>顯示軌跡</label>
+   </div>
+   </div>
+   <div class="rail"><input type="range" id="edSeek" aria-label="演出時間" step="0.01" min="0"><div id="edMarks"></div></div>
+   <div class="trackScroll" role="region" aria-label="演出軌道" tabindex="0">
+    <div id="edTimeline">
+     <div id="edLanes"></div><div id="edPlayhead"></div>
+    </div>
+   </div>
+   <div class="jump" id="edStops"></div>
+  </section>
+  <aside id="edProperties" aria-label="演出微調">
    <details id="edChannels">
     <summary>◆ 獨立關鍵幀　<span id="chTitle"></span></summary>
     <fieldset id="chTools">
@@ -631,6 +778,16 @@ body.directing{background:#f4f1e7;color:#263e36}
       <select id="edObjectMode" aria-label="修改範圍"><option value="base">整幕微調</option><option value="pin">此刻定位</option></select>
       <button id="edObjHide">隱藏</button><button id="edObjPick">圖鑑換圖</button>
      </div>
+     <div class="tools">
+      <label><span id="edObjCoord">原路徑偏移</span> X<input id="edObjdx" type="number" min="-480" max="480"></label>
+      <label>Y<input id="edObjdy" type="number" min="-240" max="240"></label>
+      <label>倍率<input id="edObjscale" type="number" min=".25" max="4" step=".05"></label>
+     </div>
+     <div class="tools">
+      <select id="edObjcell" aria-label="物件動畫"></select>
+      <select id="edObjmode" aria-label="到達方式"><option value="smooth">平滑</option><option value="linear">等速</option><option value="in">緩入</option><option value="out">緩出</option><option value="fixed">瞬移</option></select>
+      <button class="accent" id="edObjSave">記錄設定</button><button id="edObjDelete">刪除此點</button>
+     </div>
      <fieldset class="tools orientation" id="edObjRotate">
       <button id="edObjLeft" aria-label="左轉十五度">↶ 15°</button>
       <label>旋轉<input id="edObjangle" type="number" min="-360" max="360" step="1" value="0">°</label>
@@ -646,65 +803,11 @@ body.directing{background:#f4f1e7;color:#263e36}
       <button id="edObjRelease">在此放下</button><button id="edObjPath">回原路徑</button>
       <label><input type="checkbox" id="edObjTurn">跟著轉身</label>
      </div>
-     <div class="tools">
-      <label><span id="edObjCoord">原路徑偏移</span> X<input id="edObjdx" type="number" min="-480" max="480"></label>
-      <label>Y<input id="edObjdy" type="number" min="-240" max="240"></label>
-      <label>倍率<input id="edObjscale" type="number" min=".25" max="4" step=".05"></label>
-     </div>
-     <div class="tools">
-      <select id="edObjcell" aria-label="物件動畫"></select>
-      <select id="edObjmode" aria-label="到達方式"><option value="smooth">平滑</option><option value="linear">等速</option><option value="in">緩入</option><option value="out">緩出</option><option value="fixed">瞬移</option></select>
-      <button class="accent" id="edObjSave">記錄設定</button><button id="edObjDelete">刪除此點</button>
-      <button id="edObjDefault">從此刻回原樣</button><button id="edObjRestore">還原整件</button>
-     </div>
      <div class="tools" id="edObjPins"></div>
+     <div class="tools"><button id="edObjDefault">從此刻回原樣</button><button id="edObjRestore">還原整件</button></div>
      <p>旋轉與翻轉直接記錄。交給角色會從此刻開始跟隨，收起面板可拖角色。物件重疊時請用清單選取。</p>
     </fieldset>
    </details>
-   <details id="edInk">
-    <summary>線條調整 <span id="edInkCount"></span></summary>
-    <p id="edInkTip">暫停後點畫面上的線，或從清單選擇。同類重複筆畫會一起調整。</p>
-    <fieldset id="edInkFields">
-     <div class="tools">
-      <select id="edStroke" aria-label="選擇線條"></select>
-      <select id="edScope" aria-label="調整範圍"><option value="scene">本幕全部時間</option><option value="range">已設區間</option></select>
-      <button id="edHideStroke" class="accent">隱藏</button>
-      <button id="edRestoreStroke">恢復預設</button>
-     </div>
-     <div class="tools">
-      <label>粗細<input type="range" id="edWeight" min="10" max="200" step="5"><output id="edWeightText"></output></label>
-      <label>不透明度<input type="range" id="edOpacity" min="0" max="100" step="5"><output id="edOpacityText"></output></label>
-     </div>
-    </fieldset>
-   </details>
-   <dialog id="edLibrary" aria-labelledby="edLibTitle">
-    <div class="line"><h2 id="edLibTitle">道具圖鑑</h2><button id="edCloseLibrary">關閉 ✕</button></div>
-    <p id="edLibraryNote" role="status"></p>
-    <div class="stack"><input id="edFind" type="search" placeholder="搜尋名稱，例如書、杯子、白氣" aria-label="搜尋圖素"><small id="edFound"></small></div>
-    <div id="edTabs" class="tools" role="group" aria-label="圖素分類"></div>
-    <div id="edShelf"></div>
-   </dialog>
-   <div class="transport">
-    <button id="edPlay" class="accent">▶ 播放</button>
-    <button id="edStart">回開頭</button><button id="edSlow" aria-pressed="false">半速</button>
-    <button id="edBrowse">＋ 道具圖鑑</button>
-    <output id="edTime" for="edSeek"></output>
-   </div>
-   <div class="rail"><input type="range" id="edSeek" aria-label="演出時間" step="0.01" min="0"><div id="edMarks"></div></div>
-   <div id="edTimeline">
-    <div id="edLanes"></div><div id="edPlayhead"></div>
-   </div>
-   <div class="motionLegend">
-    <span>拖曳 ◆ 位置或 ● 動作可改時間</span>
-    <label><input id="edTrace" type="checkbox" checked>顯示軌跡</label>
-   </div>
-   <div class="precision">
-    <button id="edPrevFrame" aria-label="上一格">◀ 上一格</button>
-    <label>第<input id="edFrame" type="number" min="0" step="1" aria-label="影格編號">格</label>
-    <button id="edNextFrame" aria-label="下一格">下一格 ▶</button>
-    <label><input id="edAt" type="number" min="0" step="0.01" aria-label="指定秒數">秒</label>
-    <small>30 格／秒</small>
-   </div>
    <details id="edLayers">
     <summary>道具、特效、表情與對白</summary>
     <div class="tools">
@@ -758,22 +861,22 @@ body.directing{background:#f4f1e7;color:#263e36}
     </div>
     <p id="edTip"></p>
    </details>
-   <div class="jump" id="edStops"></div>
-   <div class="tools repeat">
-    <button id="edA">設起點</button><button id="edB">設終點</button>
-    <button id="edRepeat" aria-pressed="false">區間循環</button><small id="edRange"></small>
-   </div>
-   <div class="waitBox">
-    <div class="line"><strong>原地待機</strong><span id="edWaitState"></span></div>
-    <div class="waitControls">
-     <label>循環<select id="edLoop"><option value="Sandra">桑德拉</option><option value="makoto">真</option><option value="both">兩人</option></select></label>
-     <label><input id="edDuration" type="number" min="0.03" max="60" step="0.01" value="2" aria-label="待機秒數">秒</label>
-     <button id="edHold" class="accent">插入待機</button>
-     <button id="edEnd" hidden>到結尾</button>
-    </div>
-    <p>待機時留在原位，循環當下動作。後面的走位、對白與修改點一起延後。</p>
-   </div>
-  </section>
+   <details id="edInk">
+    <summary>線條調整 <span id="edInkCount"></span></summary>
+    <p id="edInkTip">暫停後點畫面上的線，或從清單選擇。同類重複筆畫會一起調整。</p>
+    <fieldset id="edInkFields">
+     <div class="tools">
+      <select id="edStroke" aria-label="選擇線條"></select>
+      <select id="edScope" aria-label="調整範圍"><option value="scene">本幕全部時間</option><option value="range">已設區間</option></select>
+      <button id="edHideStroke" class="accent">隱藏</button>
+      <button id="edRestoreStroke">恢復預設</button>
+     </div>
+     <div class="tools">
+      <label>粗細<input type="range" id="edWeight" min="10" max="200" step="5"><output id="edWeightText"></output></label>
+      <label>不透明度<input type="range" id="edOpacity" min="0" max="100" step="5"><output id="edOpacityText"></output></label>
+     </div>
+    </fieldset>
+   </details>
   <section class="inspect">
    <div class="line"><strong>角色調整</strong><span id="edPoint"></span></div>
    <div class="actors"><button id="edMakoto">真</button><button id="edSandra">桑德拉</button></div>
@@ -798,12 +901,28 @@ body.directing{background:#f4f1e7;color:#263e36}
    <p>拖曳人物或用方向鍵微調，按住 Shift 每次移動 5 像素。選取終點的 ◆ 可重設這段的走位方式。</p>
    <button id="edReset">從此刻恢復原演出</button>
   </section>
- </div>
+   <div class="tools repeat">
+    <button id="edA">設起點</button><button id="edB">設終點</button>
+    <button id="edRepeat" aria-pressed="false">區間循環</button><small id="edRange"></small>
+   </div>
+   <div class="waitBox">
+    <div class="line"><strong>原地待機</strong><span id="edWaitState"></span></div>
+    <div class="waitControls">
+     <label>循環<select id="edLoop"><option value="Sandra">桑德拉</option><option value="makoto">真</option><option value="both">兩人</option></select></label>
+     <label><input id="edDuration" type="number" min="0.03" max="60" step="0.01" value="2" aria-label="待機秒數">秒</label>
+     <button id="edHold" class="accent">插入待機</button>
+     <button id="edEnd" hidden>到結尾</button>
+    </div>
+    <p>待機時留在原位，循環當下動作。後面的走位、對白與修改點一起延後。</p>
+   </div>
+ <div id="edScenes" aria-label="常用試演"></div>
  <section class="ledger">
   <div class="line"><strong id="edCount">本幕修改</strong><span id="edSaved" role="status"></span></div>
   <div id="edRows"></div>
   <div class="line"><a id="edReturn" href="?story=collection#cabin">回演出合輯 ↗</a><span>複製或匯出會包含所有場次的修改，請自行傳回。</span></div>
  </section>
+  </aside>
+ </div>
 </div>
 
 <script>
