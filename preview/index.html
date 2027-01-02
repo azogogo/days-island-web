@@ -585,6 +585,94 @@ body.directing{background:#f4f1e7;color:#263e36}
 #orderList span{flex:1;font-size:14px}
 #studio #orderList button{min-width:36px;padding:5px}
 #edMigration{margin:0 0 6px;padding:6px 10px;background:#fff2d4;color:#654019;border-radius:7px;font-size:14px;line-height:1.45}
+
+/* Single-selection inspector. The stage and its transport keep their grid area. */
+#workSide{min-width:0;min-height:0;display:grid;grid-template-rows:38% auto minmax(0,1fr);height:76dvh;gap:6px}
+@media(min-width:761px) and (min-height:620px),(min-width:960px) and (min-height:540px){
+ #workSide{height:100%}
+}
+#roster,#workSide #edProperties{min-width:0;min-height:0;background:#fffdf6;border:1px solid #d7d6c4;border-radius:10px}
+#roster{display:flex;flex-direction:column;overflow:hidden}
+#workSide #edProperties{margin:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#wsList{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 5px}
+#wsBar,.wsTop,#wsList [data-item]{display:flex;align-items:center;gap:4px}
+#wsBar,.wsTop{padding:2px 6px}
+.wsTop{background:#e8eddf;border-bottom:1px solid var(--edge);min-height:36px}
+.wsTop small{color:#486454;margin-right:auto;font-size:12px}
+#wsName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#254e40}
+#studio #wsBar button,#studio #roster :is(button,select){padding:3px 8px;min-height:30px;font-size:13px}
+#studio #wsList button{border:0;min-width:32px}
+#studio #wsList .wsPick{text-align:left;flex:1;font-size:14px}
+#wsList small{margin-left:6px;font-size:12px}
+#wsList .wsGroup{padding:3px 8px;color:#5d6b5d;font-size:12px;border-top:1px solid var(--edge);margin-top:3px}
+#roster #edOrder{margin:0;padding:4px 7px;border:0;border-radius:0}
+#roster #edOrder:not([open]),#roster summary,#roster #orderList,#roster #orderPins:empty{display:none}
+#roster #orderInfo{font-size:12px;margin:0}
+#roster #orderPins{margin:2px 0;max-height:34px;overflow:auto}
+#workSide #edProperties>:is(#edLayers,#edObjects,#edChannels,.inspect,#wsMore){margin:0;padding:7px 9px;border:0;box-shadow:none;background:transparent}
+#workSide #edProperties:not([data-tab=more])>#wsMore,
+#workSide #edProperties:not([data-tab=edit]):not([data-tab=detail])>:is(#edObjects,#edLayers,.inspect),
+#workSide #edProperties[data-object=true][data-tab=edit]>:is(#edObjects,#edLayers),
+#workSide #edProperties:not([data-object=true])>#wsQuick,
+#workSide #edProperties:not([data-tab=edit])>#wsQuick,
+#workSide #edProperties:not([data-tab=keys])>#edChannels,
+#workSide #edProperties:not([data-kind=actor])>.inspect,
+#workSide #edProperties:not([data-kind=cue])>#edLayers,
+#workSide #edProperties:not([data-kind=source])>#edObjects,
+#workSide :is(#edObjects,#edChannels,#edLayers)>summary,
+#workSide :is(#chTarget,#edObject,#edSourceLock,.actors),#workSide #edLayers>.tools:has(#edCue),
+#workSide .inspect>.line:first-child,#workSide .switchTip,#workSide #edObjectFields>p:not(#edObjectTip),
+#workSide #edLayers:has(#edPropTrack[hidden])>.tools:has(#edGiveM){display:none!important}
+#workSide #wsMore .tools{margin-top:0}
+#wsCue{flex:1;min-width:100px}
+#workSide #edProperties .tools{margin:4px 0;gap:4px}
+#workSide #edProperties :is(button,select,input){padding:4px 6px;min-height:32px;font-size:13px}
+#workSide #edProperties .coords{margin:0 0 5px;padding:0 0 5px}
+#workSide #edPoses{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:5px 0 10px}
+#workSide #edPoses canvas{width:34px}
+#workSide #edProperties #edPoses button{padding:0 1px 2px}
+#workSide #edFrames{margin:3px 0}
+#workSide #edObjSave{float:right;margin:0 0 3px 5px}
+#workSide #edObjCarry{display:flex;flex-wrap:wrap}
+#workSide #edObjRotate{clear:both}
+#workSide #edObjectTip{margin-bottom:0}
+#workSide #edProperties #edObjCarry strong{font-size:12px}
+#workSide #edPropTools :is(#edAsset,#edTile,#edPick,#edLayer,#orderHint){order:2}
+#workSide #edPropTools #edCoord{order:-1}
+#workSide #edPropTools input[type=number]{width:57px}
+#workSide #edProperties .orientation{padding:4px}
+#workSide #edProperties .orientation :is(#edObjflip,#edObjflipY,#edMirror,#edMirrorY){order:-1}
+#workSide #edProperties #edFrames[hidden]{display:none}
+@media(max-height:620px){
+ #workSide{grid-template-rows:36% auto minmax(0,1fr);gap:3px}
+ #workSide #edPoses canvas{width:25px}
+ #workSide #edProperties #edPoses button{font-size:12px}
+ #workSide #edProperties :is(button,select){padding-inline:4px}
+}
+@media(max-width:460px){
+ #workSide{height:85dvh}
+ #studio #wsBar button{padding-inline:5px}
+ #workSide #edPoses{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+#workSide:has(#edOrder[open]){grid-template-rows:max(43%,205px) auto minmax(0,1fr)}
+#roster #orderTools{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+#roster #orderPins{flex-basis:100%}
+#workSide #edObjCarry{clear:both}
+#wsQuick{border:0;min-width:0;margin:0;padding:8px 10px;font-size:14px}
+#wsQuick>div{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+#wsQuick input,#wsQuick select,#wsXY{flex:1;min-width:0;width:0;accent-color:#285e4d}
+#wsQuick output{font:13px monospace;text-align:center;min-width:46px}
+#wsQuick small{display:block;color:#4c6051;font-size:13px}
+#workSide #wsQuick #wsCurve{max-width:90px;min-width:66px}
+#workSide #wsQuick #wsXY{font-size:12px}
+#workSide #wsQuick #wsRemove{color:#893c22}
+#workSide .wsLegacy{font-size:13px;display:block;color:#775921}
+#workSide #edPoint{display:block;margin:5px 0}
+
+#wsBar [aria-expanded=false]::before{content:'▸ '}
+#wsBar [aria-expanded=true]::before{content:'▾ '}
+#studio #wsBar [aria-expanded=true]{background:#285e4d;color:white}
+#studio #wsBar button{white-space:nowrap}
 </style>
 <main>
 <header><h1>日子小島</h1><small>木屋生活　／　P03 C～P14 開發試玩版</small></header>
@@ -764,6 +852,28 @@ body.directing{background:#f4f1e7;color:#263e36}
    </div>
    <div class="jump" id="edStops"></div>
   </section>
+  <template id="workspaceTemplate">
+   <aside id="workSide">
+    <div id="roster">
+     <div class="wsTop"><strong>本幕物件</strong><small id="wsCount"></small><button id="wsAdd">＋ 新增</button><button id="wsSort">排序</button></div>
+     <div id="wsList" aria-label="本幕物件"></div>
+    </div>
+    <div id="wsBar">
+     <strong id="wsName"></strong>
+     <button data-tab="edit">調整</button><button data-tab="keys">進階軌</button><button data-tab="more">其他</button>
+    </div>
+    <fieldset id="wsQuick">
+     <div><strong>舞台拖移</strong><output id="wsXY"></output><select id="wsCurve" aria-label="從上一點到此刻的補間"></select><button id="wsMark">定位置</button></div>
+     <div><label for="wsScale">縮放</label><input id="wsScale" type="range" min=".25" max="4" step=".01"><output id="wsSize"></output><button id="wsScaleKey">定縮放</button></div>
+     <div><label for="wsAngle">旋轉</label><input id="wsAngle" type="range" min="-360" max="360"><output id="wsDeg"></output><button id="wsAngleKey">定旋轉</button></div>
+     <div><label for="wsLoop">循環</label><select id="wsLoop"></select><button id="wsReplace">換圖</button><button id="wsRemove"></button></div>
+     <small>放開即記錄此刻。兩點間依終點補間，循環與換圖直接切換。</small>
+    </fieldset>
+    <div id="wsMore">
+     <div class="tools"><select id="wsCue" aria-label="表情與對白"></select><button id="wsNew">自訂道具</button></div>
+    </div>
+   </aside>
+  </template>
   <aside id="edProperties" aria-label="演出微調">
    <div id="edMigration">E2.7c 另存新稿，保留舊稿。舊分頁的修改不會自動合併，請先匯出備份。</div>
    <details id="edOrder">
@@ -3750,6 +3860,7 @@ function storyStroke(key,points){
 // E2.7c uses the existing reel's actor calls. The exported offsets are relative
 // to that performance, in original canvas pixels, never screen coordinates.
 function createEditor(){
+ const unified=new URLSearchParams(location.search).get('layout')!=='classic'
  const catalog=directionCatalog()
  const pinned=['H47','N12','H06'],names=['真','桑德拉']
  const ids=[...new Set([...pinned,...catalog.keys()])]
@@ -4001,6 +4112,7 @@ function createEditor(){
   const k=propAt(prop,stamp())
   if(cueKey(prop)===activeCue)k.mode=value('Curve')
   loadCue(prop)
+  if(unified){workspaceTab('detail');paint()}
   drag={pid:e.pointerId,x:e.clientX,y:e.clientY,scale,prop,keyframe:k,patch:prop}
   stage.setPointerCapture(e.pointerId)
  }
@@ -4033,6 +4145,7 @@ function createEditor(){
   const menu=el('edCue')
   menu.replaceChildren(new Option('＋ 道具或特效','prop'),new Option('＋ 表情','face'))
   for(const r of cues)menu.add(new Option(lockMark(cueKey(r))+r.time.toFixed(2)+' 秒　'+cueTitle(r),cueKey(r)))
+  if(unified&&activeCue?.includes('/')&&!cues.some(r=>cueKey(r)===activeCue))el('edLayers').open=false
   loadCue(cues.find(r=>cueKey(r)===activeCue)||'prop',false)
  }
  function loadCue(item,reveal=true){
@@ -4041,6 +4154,7 @@ function createEditor(){
   if(reveal&&r?.kind==='prop'){channelTarget=activeCue;syncChannels()}
   showLock('edPropLock',r?.kind==='prop'?activeCue:null)
   put('Cue',activeCue)
+  if(reveal&&unified){sourcePanel.open=false;workspaceTab('edit')}
   if(reveal)el('edLayers').open=true
   el('edPropTools').hidden=kind!=='prop'
   el('edFaceTools').hidden=kind!=='face'
@@ -4055,9 +4169,10 @@ function createEditor(){
   textAt('edApply',r&&kind==='prop'?'套用時段與此刻設定':'套用')
   textAt('edTip',kind==='line'?'只改顯示時間，保留原台詞。':kind==='face'?'表情會跟著角色移動。':
    '展開這裡就能拖動舞台道具，放開自動定位。跟隨角色時用前景，手部偏移可逐格微調。')
+  if(reveal&&unified)paint()
  }
  el('edLayers').ontoggle=()=>{
-  if(el('edLayers').open){pause();paint();if(!activeCue.includes('/'))loadCue(activeCue)}
+  if(el('edLayers').open){pause();paint();if(!unified&&!activeCue.includes('/'))loadCue(activeCue)}
   else propOutline.hidden=true
  }
  el('edPropLock').onclick=()=>{
@@ -4391,6 +4506,7 @@ function createEditor(){
   commit(next)
  }
  function focusStroke(row){
+  if(unified)workspaceTab('more')
   inkPanel.open=true
   strokeMenu.value=row.slot
   if(row.time===0&&row.end===clock.length)scope.value='scene'
@@ -4524,7 +4640,9 @@ function createEditor(){
    layer:'front',follow:'screen',flip:false,hide:false}
   if(!storeProp(r)){textAt('edLibraryNote','未能加入道具，請檢查修改點數量。');return false}
   rememberAsset(asset)
+  if(unified)sourcePanel.open=false
   el('edLayers').open=true
+  if(unified){workspaceTab('edit');paint()}
   return true
  }
  function freeSlot(kind){
@@ -4753,7 +4871,7 @@ function createEditor(){
  function startSources(){
   carried.length=0
   originals.clear();instances.clear()
-  tracking=!before&&(probeSources||sourcePanel.open||sourceTracks.size>0||hasSourceChannels||channelPanel.open)
+  tracking=!before&&(unified&&!playing||probeSources||sourcePanel.open||sourceTracks.size>0||hasSourceChannels||channelPanel.open)
  }
  function nextSlot(key){
   const n=(instances.get(key)||0)+1
@@ -4809,7 +4927,7 @@ function createEditor(){
   let W=w,H=h
   if(replace){W=widthOf(img);H=art[img].height}
   const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
-  if(primary&&(probeSources||sourcePanel.open||channelPanel.open)&&!playing){
+  if(primary&&(unified||probeSources||sourcePanel.open||channelPanel.open)&&!playing){
    const hSign=flip?-1:1,vSign=row.flipY?-1:1
    const width=row.scale*(Math.abs(m.a*c*hSign-m.b*s*vSign)*W+Math.abs(m.c*c*hSign-m.d*s*vSign)*H)
    const height=row.scale*(Math.abs(m.a*s*hSign+m.b*c*vSign)*W+Math.abs(m.c*s*hSign+m.d*c*vSign)*H)
@@ -4836,6 +4954,7 @@ function createEditor(){
   sourceMode.value=sourceTracks.get(slot)?.some(r=>r.time>0)?'pin':'base'
  }
  function focusSource(row){
+  if(unified)workspaceTab('detail')
   sourcePanel.open=true;chooseSource(row.slot);sourceMode.value='pin';paint()
  }
  function syncSource(){
@@ -4851,6 +4970,7 @@ function createEditor(){
    sourceMenu.replaceChildren()
    for(const k of keys)sourceMenu.add(new Option(lockMark(k)+sourceName(k)+(originals.has(k)?'':'（未入鏡）')+(sourceTracks.has(k)?' •':''),k))
   }
+  if(unified&&chosen&&!keys.includes(chosen))keys.push(chosen)
   if(!keys.includes(chosen))chooseSource(keys.find(k=>Object.hasOwn(drawings,k.split(':')[0]))||keys.find(k=>k.startsWith('prop_'))||keys[0]||'')
   showLock('edSourceLock',chosen)
   sourceMenu.value=chosen
@@ -4923,6 +5043,7 @@ function createEditor(){
   return list.filter(hit)
  }
  function sourceDrag(e,match,scale){
+  if(unified)workspaceTab('detail')
   el('edLayers').open=false
   sourcePanel.open=true
   channelTarget=match[0]
@@ -4945,7 +5066,7 @@ function createEditor(){
  }
  sourcePanel.ontoggle=()=>{if(sourcePanel.open){pause();inkPanel.open=false;el('edLayers').open=false}paint()}
  el('edLayers').addEventListener('toggle',()=>{if(el('edLayers').open)sourcePanel.open=false})
- inkPanel.addEventListener('toggle',()=>{if(inkPanel.open)sourcePanel.open=false})
+ inkPanel.addEventListener('toggle',()=>{if(!unified&&inkPanel.open)sourcePanel.open=false})
  el('edSourceLock').onclick=()=>toggleLock(chosen)
  sourceMenu.onchange=()=>{chooseSource(sourceMenu.value);preferSelected=true;paint()}
  sourceMode.onchange=()=>paint()
@@ -5216,6 +5337,7 @@ function createEditor(){
  const pathNow=()=>channels.get(channelTarget)?.get(fieldMenu.value)||[]
  const pointNow=()=>pathNow().find(r=>r.time===stamp())
  function focusChannel(r){
+  if(unified){pickWorkspace(r.target);workspaceTab('keys')}
   channelTarget=r.target;channelPanel.open=true;paint();fieldMenu.value=r.field;syncChannels()
  }
  function menuOptions(menu,keys,label){
@@ -5264,6 +5386,7 @@ function createEditor(){
   rail.style.setProperty('--now',pct(stamp()/clock.length))
   if(before||playing||drag)return
   const targets=[...new Set([...actors,...originals.keys(),...cues.filter(r=>r.kind==='prop').map(cueKey),...channels.keys()])]
+  if(unified&&sourcePanel.open&&chosen&&!targets.includes(chosen))targets.push(chosen)
   if(!targets.includes(channelTarget))channelTarget=actors[selected]
   textAt('chTitle',targetName(channelTarget)+' · '+stamp().toFixed(2)+' 秒')
   menuOptions(targetMenu,targets,targetName);targetMenu.value=channelTarget
@@ -5393,7 +5516,7 @@ function createEditor(){
  function syncOrder(){
   const hint=el('orderHint')
   hint.hidden=!stack||!stack.includes(activeCue)
-  if(!orderPanel.open)return
+  if(unified||!orderPanel.open)return
   const ok=pairScenes.has(scene.id),tools=el('orderTools'),scope=el('orderScope')
   tools.hidden=!ok
   if(!ok){textAt('orderInfo','本幕尚未開放排序，保留原演出圖層。');return}
@@ -5437,7 +5560,7 @@ function createEditor(){
   for(const r of orderKeys)button(pins,'◆ '+r.time.toFixed(2),()=>{scope.value=r.time?'pin':'base';seek(r.time)})
  }
  orderPanel.ontoggle=()=>{if(orderPanel.open){pause();paint()}}
- el('orderScope').onchange=syncOrder
+ el('orderScope').onchange=()=>unified?paint():syncOrder()
  el('orderRemove').onclick=()=>writeOrder(null)
  // Sample only on pointerdown. Replay sprite transforms in a single pixel,
  // excluding the shadow and the transparent padding around a character.
@@ -5472,12 +5595,358 @@ function createEditor(){
   try{render();return pointerProbe.hit}finally{pointerProbe=null}
  }
 
+  // The roster and inspector reuse the existing controls, never a second draft.
+ const knownSources=new Map(),wsPane=el('edProperties'),wsLayers=el('edLayers')
+ let wsSignature='',wsPicked='',wsTab='edit'
+ if(unified){
+  wsPane.before(el('workspaceTemplate').content.cloneNode(true))
+  const side=el('workSide'),more=el('wsMore'),inspect=wsPane.querySelector('.inspect')
+  side.append(wsPane)
+  wsPane.prepend(el('wsQuick'))
+  el('wsAdd').onclick=()=>openLibrary(false)
+  el('edBrowse').hidden=true
+  initQuick()
+  for(const id of ['edObjects','edLayers']){
+   const tip=document.createElement('small')
+   tip.className='wsLegacy'
+   tip.textContent='原定位設定。若同屬性已有獨立軌，請用「進階軌」修改該值。'
+   el(id).querySelector('summary').after(tip)
+  }
+  el('chBase').title='只適用空軌，在第 0 秒設定固定值。'
+  textAt('chBase','整幕定值（第 0 秒）')
+  el('edPoses').after(el('edPoint'))
+  more.append(inkPanel,wsPane.querySelector('.repeat'),wsPane.querySelector('.waitBox'),
+   el('edScenes'),wsPane.querySelector('.ledger'),el('edMigration'))
+  wsPane.append(more)
+  el('wsList').before(orderPanel)
+  el('orderList').hidden=true
+  // Prioritise pose, frame, position and follow without cloning inputs.
+  const coords=inspect.querySelector('.coords')
+  coords.after(el('edSwitch').parentElement,el('edFrames'),el('edPoses'))
+  el('edObjectFields').firstElementChild.after(el('edObjCarry'))
+  el('edObjCarry').before(el('edObjdx').closest('.tools'))
+  el('edObjectFields').append(el('edObjectTip'))
+  el('edObjCarry').after(el('edObjRotate'))
+  el('edObjCarry').before(el('edObjSave'))
+  const tools=el('edPropTools')
+  tools.prepend(el('propXY'),el('edPX').parentElement,el('edPY').parentElement,el('edSize').parentElement)
+  tools.after(el('edGiveM').parentElement,el('edPropRotate'))
+  el('edGiveM').before(el('edPin'))
+  for(const b of el('wsBar').querySelectorAll('button'))b.onclick=()=>{
+   pause();workspaceTab(b.dataset.tab==='edit'&&wsPane.dataset.object==='true'&&wsTab!=='detail'?'detail':b.dataset.tab);paint()
+  }
+  el('wsSort').onclick=()=>{pause();orderPanel.open=!orderPanel.open;paint()}
+  el('wsNew').onclick=()=>loadCue('prop')
+  el('wsCue').onchange=e=>{
+   const item=e.target.value
+   if(!item)return
+   e.target.value=''
+   put('Cue',item);el('edCue').onchange()
+  }
+ }
+ function workspaceTab(tab){
+  wsTab=tab;wsPane.dataset.tab=tab
+  if(tab!=='more')inkPanel.open=false
+  channelPanel.open=tab==='keys'
+  for(const b of el('wsBar').querySelectorAll('button'))press(b,b.dataset.tab===tab&&!(tab==='edit'&&wsPane.dataset.object==='true'))
+  wsPane.scrollTop=0
+ }
+ function resetWorkspace(){
+  knownSources.clear();wsPicked=wsSignature=''
+  el('wsList').scrollTop=0
+  orderPanel.open=false
+  el('orderScope').value='base'
+  if(scene.id==='H10')knownSources.set('prop_forage_knife:1',8.6)
+ }
+ function pickWorkspace(k){
+  if(before||drag)return
+  pause()
+  const i=actors.indexOf(k)
+  if(i>=0)return select(i)
+  if(propTarget(k)||k.startsWith('face/')){
+   const r=cues.find(r=>cueKey(r)===k)
+   if(r)loadCue(r)
+   return
+  }
+  workspaceTab('edit')
+  wsLayers.open=false;sourcePanel.open=true
+  chooseSource(k);preferSelected=true;paint()
+ }
+ function workspacePick(e,x,y,scale){
+  if(pickStroke(x,y))return
+  const hits=sourceHits(x,y).filter(([k])=>!locked(k))
+  const source=hits.find(([k])=>k===chosen&&preferSelected&&sourcePanel.open)||hits[0]
+  const props=propHits(x,y).reverse().filter(b=>!locked(cueKey(b.r)))
+  let k
+  if(pairScenes.has(scene.id))k=pickOrder(x,y)
+  else{
+   const front=props.find(b=>b.r.layer==='front'||handOwner(cueKey(b.r)))
+   const players=[selected,1-selected].filter(i=>{
+    const a=cast[i]
+    return !locked(actors[i])&&a.alpha>.05&&Math.abs(a.x-x)<=24&&y>=a.y-55&&y<=a.y+6
+   })
+   k=front?cueKey(front.r):actors[players[0]]||(props.length?cueKey(props[0].r):null)
+  }
+  const front=k&&propTarget(k)&&(stack?stack.indexOf(k)<Math.min(...actors.map(a=>stack.indexOf(a))):
+   props.some(b=>cueKey(b.r)===k&&(b.r.layer==='front'||handOwner(k))))
+  const tableScene=['01','02','H06','H44','H07','H08','H09','H10'].includes(scene.id)
+  if(source&&!front&&(!k||sourcePanel.open&&preferSelected&&source[0]===chosen||
+     tableScene&&!/^cabin_(chair|shelf|hearth|curtain|bed)/.test(source[0])))return wsTab==='detail'&&chosen===source[0]&&sourcePanel.open?sourceDrag(e,source,scale):startQuick(e,source[0],scale)
+  if(!k)return
+  if(propTarget(k))return wsTab==='detail'&&activeCue===k&&wsLayers.open?startPropDrag(e,cues.find(r=>cueKey(r)===k),scale):startQuick(e,k,scale)
+  const i=actors.indexOf(k)
+  drag={pid:e.pointerId,x:e.clientX,y:e.clientY,a:cast[i],scale}
+  stage.setPointerCapture(e.pointerId)
+  select(i)
+ }
+ function syncWorkspace(){
+  const busy=before||playing||!!drag
+  el('wsQuick').disabled=busy
+  el('wsBar').inert=before||!!drag
+  el('roster').inert=busy
+  if(playing||before)return
+  for(const k of originals.keys())if(!knownSources.has(k))knownSources.set(k,clock.at(stamp()).source)
+  const target=sourcePanel.open&&chosen?chosen:wsLayers.open?activeCue:actors[selected]
+  const kind=actors.includes(target)?'actor':wsLayers.open?'cue':'source'
+  const props=new Map(cues.filter(r=>r.kind==='prop').map(r=>[cueKey(r),r]))
+  const name=k=>actors.includes(k)?names[actors.indexOf(k)]:props.has(k)?cueTitle(props.get(k))+' #'+(props.get(k).slot+1):sourceName(k)
+  const face=cues.find(r=>r.kind==='face'&&cueKey(r)===target)
+  const extra=kind==='cue'&&!props.has(target)
+  wsPane.dataset.kind=kind
+  textAt('wsName',face?cueTitle(face):extra?(target.startsWith('face')?'表情':target==='prop'?'新增道具':'對白'):name(target))
+  const object=kind==='source'||props.has(target)
+  wsPane.dataset.object=object
+  const detail=el('wsBar').querySelector('[data-tab=edit]')
+  detail.textContent=object?'進階調整':'調整'
+  if(object){
+   detail.removeAttribute('aria-pressed')
+   detail.setAttribute('aria-expanded',String(wsTab==='detail'))
+   detail.setAttribute('aria-controls',kind==='source'?'edObjects':'edLayers')
+  }else{
+   detail.removeAttribute('aria-expanded')
+   detail.removeAttribute('aria-controls')
+  }
+  if(!object&&wsTab==='detail')workspaceTab('edit')
+  if(object&&wsTab==='edit')syncQuick(target,props.get(target))
+  el('wsBar').querySelector('[data-tab=keys]').disabled=extra
+  if(extra&&wsTab==='keys')workspaceTab('edit')
+  if(!object)press(detail,wsTab==='edit')
+  syncSelectedLanes(target)
+  const changed=target!==wsPicked
+  if(changed){wsPicked=target;wsPane.scrollTop=0}
+  const ok=pairScenes.has(scene.id),sorting=orderPanel.open&&ok
+  el('wsSort').hidden=!ok
+  press(el('wsSort'),sorting)
+  textAt('wsSort',sorting?'完成':'排序')
+  const base=sorting&&el('orderScope').value==='base'
+  const at=base?0:stamp(),key=orderKeys.findLast(r=>r.time<=at)
+  el('orderRemove').disabled=key?.time!==at
+  textAt('orderRemove',base?'還原起始':'刪除此點')
+  textAt('orderInfo',base&&orderKeys.some(r=>r.time>0&&r.time<=stamp())?'編輯起始順序，此刻另有切換點。':'上方在前，原物件層次固定。')
+  const targets=ok?sequence(key):[...actors,...props.keys()]
+  const originalsList=[...new Set([...originals.keys(),...knownSources.keys(),...sourceTracks.keys(),...[...channels.keys()].filter(k=>!actors.includes(k)&&!propTarget(k))])]
+  originalsList.sort((a,b)=>Number(a.startsWith('cabin_'))-Number(b.startsWith('cabin_')))
+  const shown=new Set(boxes.map(b=>cueKey(b.r)))
+  const rows=[...targets,...originalsList].map(k=>{
+   const i=actors.indexOf(k),r=props.get(k),box=originals.get(k)
+   let state='',jump
+   if(i>=0){if(cast[i].alpha<=.05)state='未入鏡'}
+   else if(r){
+    if(stamp()<r.time||stamp()>=r.end){state=stamp()<r.time?'稍後':'已離場';jump=r.time}
+    else if(!shown.has(k))state='未顯示'
+   }else if(!box){
+    const t=knownSources.get(k)
+    jump=t===undefined?sourceTracks.get(k)?.[0]?.time??changes.find(v=>v.scene===scene.id&&v.target===k)?.time:clock.output(t)
+    state='未入鏡'
+   }else if(box.row.hidden)state='已隱藏'
+   return [k,name(k),state,jump,locked(k)]
+  })
+  const faces=cues.filter(r=>r.kind==='face').map(r=>[cueKey(r),cueTitle(r),r.time,stamp()>=r.time&&stamp()<r.end])
+  const effects=cues.filter(r=>r.kind==='line').map(r=>[cueKey(r),r.time.toFixed(2)+' 秒 '+cueTitle(r)])
+  const signature=JSON.stringify([scene.id,sorting,rows,orderKeys.map(r=>r.time),effects,faces])
+  const list=el('wsList')
+  if(wsSignature!==signature){
+   wsSignature=signature
+   const scroll=list.scrollTop
+   list.replaceChildren()
+   textAt('wsCount',(rows.length+faces.length)+' 件 · 當下與已知')
+   el('wsCue').replaceChildren(new Option('新增表情或改對白…',''),new Option('＋ 新增表情','face'),...effects.map(([k,label])=>new Option(label,k)))
+   const pins=el('orderPins')
+   pins.replaceChildren()
+   for(const r of orderKeys)button(pins,'◆ '+r.time.toFixed(2),()=>{el('orderScope').value=r.time?'pin':'base';seek(r.time)})
+   rows.forEach(([k,title,state,jump,lock],i)=>{
+    if(i===targets.length||!ok&&i===0){
+     const label=document.createElement('div')
+     label.className='wsGroup'
+     label.textContent=i?'原物件 · 層次固定':'本幕尚未開放排序'
+     list.append(label)
+    }
+    const row=document.createElement('div')
+    row.dataset.item=k
+    const b=button(row,title,()=>pickWorkspace(k))
+    b.className='wsPick'
+    if(state){
+     const small=document.createElement('small')
+     small.textContent=state;b.append(small)
+    }
+    if(jump!==undefined){
+     const go=button(row,'↗ '+jump.toFixed(2)+' 秒',()=>{seek(jump);pickWorkspace(k)})
+     go.title='跳到已知時間'
+    }
+    if(sorting&&i<targets.length)for(const d of [-1,1]){
+     const move=button(row,d<0?'↑':'↓',()=>{
+      const moved=targets.slice();moved.splice(i,1);moved.splice(i+d,0,k);writeOrder(moved)
+     })
+     move.disabled=i+d<0||i+d>=targets.length
+     move.setAttribute('aria-label',title+(d<0?' 往前':' 往後'))
+    }
+    const padlock=button(row,lock?'🔒':'🔓',()=>toggleLock(k))
+    padlock.className='wsLock'
+    padlock.title=title+(lock?' · 解除舞台鎖定':' · 鎖定舞台選取')
+    padlock.setAttribute('aria-label',padlock.title);press(padlock,lock)
+    list.append(row)
+   })
+   if(faces.length){
+    const label=document.createElement('div')
+    label.className='wsGroup';label.textContent='表情 · 跟隨角色，僅調圖示、人物與時段'
+    list.append(label)
+    for(const [k,title,t,on] of faces){
+     const row=document.createElement('div')
+     row.dataset.item=k
+     button(row,title+(on?' · 顯示中':''),()=>pickWorkspace(k)).className='wsPick'
+     button(row,'↗ '+t.toFixed(2)+' 秒',()=>{seek(t);pickWorkspace(k)})
+     list.append(row)
+    }
+   }
+   list.scrollTop=scroll
+  }
+  for(const row of list.querySelectorAll('[data-item]')){
+   const active=row.dataset.item===target
+   press(row.firstElementChild,active)
+   if(active&&changed){
+    const r=row.getBoundingClientRect(),box=list.getBoundingClientRect()
+    if(r.top<box.top)list.scrollTop+=r.top-box.top
+    if(r.bottom>box.bottom)list.scrollTop+=r.bottom-box.bottom
+   }
+  }
+ }
+ // Visual controls write the existing individual channels at the playhead.
+ // Preview by temporarily replacing the selected paths only for one draw.
+ let quickState
+ let laneTarget,laneData
+ function syncSelectedLanes(k){
+  const lanes=el('edLanes')
+  if(laneTarget===k&&laneData===changes&&(!channels.has(k)||lanes.querySelector('.wsLane')))return
+  laneTarget=k;laneData=changes
+  lanes.querySelectorAll('.wsLane').forEach(e=>e.remove())
+  for(const [f,path] of channels.get(k)||[]){
+   const lane=document.createElement('div')
+   lane.className='lane wsLane'
+   path.forEach((r,i)=>{
+    const b=button(lane,'◆ '+spec(k,f)[0],()=>{seek(r.time);focusChannel(r)})
+    b.title=channelLabel(r)+' · '+r.time.toFixed(2)+' 秒'
+    b.className='sourceCue'
+    b.style.left=pct(r.time/clock.length)
+    b.style.width=pct(((path[i+1]?.time??clock.length)-r.time)/clock.length)
+   })
+   lanes.prepend(lane)
+  }
+ }
+ function quickRows(values){
+  const target=wsPicked,time=stamp()
+  return Object.entries(values).map(([field,value])=>{
+   const mode=discrete(field)?'fixed':el('wsCurve').value
+   return readChannel({scene:scene.id,kind:'channel',target,time,field,value,mode})
+  })
+ }
+ function quickWrite(values){
+  if(before||playing||drag)return
+  const rows=quickRows(values)
+  commit([...changes.filter(r=>!isChannel(r)||r.scene!==scene.id||r.target!==wsPicked||
+    r.time!==stamp()||!Object.hasOwn(values,r.field)),...rows])
+ }
+ function previewQuick(values){
+  const old=channels.get(wsPicked),paths=new Map(old)
+  for(const row of quickRows(values))paths.set(row.field,[row])
+  channels.set(wsPicked,paths)
+  try{render()}finally{
+   if(old)channels.set(wsPicked,old)
+   else channels.delete(wsPicked)
+  }
+ }
+ function initQuick(){
+  el('wsCurve').replaceChildren(...[...el('edObjmode').options].map(o=>o.cloneNode(true)))
+  for(const [id,field,out,unit] of [['wsScale','scale','wsSize','×'],['wsAngle','angle','wsDeg','°']]){
+   const input=el(id)
+   input.oninput=()=>{
+    textAt(out,input.value+unit)
+    previewQuick({[field]:input.valueAsNumber})
+   }
+   input.onchange=el(id+'Key').onclick=()=>quickWrite({[field]:input.valueAsNumber})
+   input.onpointercancel=()=>paint()
+  }
+  el('wsMark').onclick=()=>quickWrite(shiftQuick(quickState,0,0))
+  el('wsLoop').onchange=e=>quickWrite({playback:e.target.value})
+  el('wsReplace').onclick=()=>openLibrary('quick')
+  el('wsRemove').onclick=()=>{
+   if(before||playing||drag)return
+   if(!propTarget(wsPicked))return quickWrite({hidden:quickState.hidden?0:1})
+   if(confirm('刪除此新增道具及其所有定位點？可復原。'))commit(changes.filter(r=>r.scene!==scene.id||r.kind!=='prop'||cueKey(r)!==wsPicked))
+  }
+ }
+ function syncQuick(k,r){
+  const box=originals.get(k)
+  const v=r?directProp(r):box?.row||applyChannels(k,{...sourceState(k)})
+  quickState={...v,prop:!!r}
+  const usable=r?stamp()>=r.time&&stamp()<r.end:!!box
+  for(const b of el('wsQuick').querySelectorAll('input,button,select'))b.disabled=!usable
+  el('wsRemove').disabled=!r&&!usable
+  textAt('wsRemove',r?'刪除':v.hidden?'顯示':'隱藏')
+  textAt('wsXY',!usable?'未入鏡':(r?v.x:box.X)+','+(r?v.y:box.Y))
+  el('wsScale').value=v.scale;el('wsAngle').value=v.angle
+  textAt('wsSize',v.scale+'×');textAt('wsDeg',v.angle+'°')
+  const key=r?v.a.asset:v.asset||k.split(':')[0],n=frameCount(k,key)
+  const options=['base','play',...Array.from({length:n},(_,i)=>key+':'+i)]
+  const loop=el('wsLoop'),current=activeSwitch(k,'playback')?.value
+  menuOptions(loop,n>1?options:['base'],s=>n<=1?'無循環動畫':s==='base'?'沿用原設定':s==='play'?'循環播放':'定格 '+(Number(s.split(':')[1])+1))
+  loop.disabled=!usable||n<=1
+  loop.value=n>1&&options.includes(current)?current:'base'
+ }
+ function shiftQuick(v,x,y){
+  const a=v.prop?'x':'dx',b=v.prop?'y':'dy'
+  const sign=v.prop?1:origin(v).sign
+  const values={}
+  for(const [f,d] of [[a,x*sign],[b,y]])if(d||!x&&!y){
+   const [,min,max]=spec(wsPicked,f)
+   values[f]=limit(Math.round(v[f]+d),min,max)
+  }
+  return values
+ }
+ function startQuick(e,k,scale){
+  pickWorkspace(k)
+  drag={quick:true,pid:e.pointerId,base:quickState,x:e.clientX,y:e.clientY,scale}
+  stage.setPointerCapture(e.pointerId)
+ }
+ function moveQuick(e){
+  const {x,y,base,scale}=drag
+  const dx=Math.round((e.clientX-x)*scale),dy=Math.round((e.clientY-y)*scale)
+  drag.values=dx||dy?shiftQuick(base,dx,dy):null
+  previewQuick(drag.values||{})
+ }
+ function endQuick(e){
+  const values=drag.values
+  drag=null
+  if(values&&e.type==='pointerup')quickWrite(values)
+  else paint()
+ }
+
  try{
   storage=window.localStorage
   saved=storage.getItem(storageKey)
   const raw=saved??storage.getItem(e27bKey)??storage.getItem(e27Key)??storage.getItem(e26Key)??storage.getItem(e25Key)??storage.getItem(e24Key)??storage.getItem(e22Key)??storage.getItem(e21Key)??storage.getItem(e2Key)??storage.getItem(oldKey)
   if(raw!==null)changes=unpack(raw)
   status(raw===null?'草稿只存於此瀏覽器':'已載入本機草稿')
+  if(unified&&saved===null&&raw!==null)notice(el('edMigration').textContent)
  }catch{
   storage=null
   status('無法讀取草稿，請先匯出備份',true)
@@ -5536,7 +6005,9 @@ function createEditor(){
   const name=titleOf(asset),card=document.createElement('div')
   const pick=button(card,'',()=>{
    if(before||drag)return
-   if(replacing==='source'){
+   if(replacing==='quick'){
+    quickWrite({image:asset});rememberAsset(asset)
+   }else if(replacing==='source'){
     sourceEdit({asset,cell:framesOf(asset)>1?-1:-2})
     rememberAsset(asset)
    }else if(replacing){
@@ -5592,9 +6063,9 @@ function createEditor(){
  function openLibrary(replace){
   if(before||drag)return
   pause();paint()
-  if(replace!=='source')sourcePanel.open=false
+  if(!unified&&replace!=='source')sourcePanel.open=false
   replacing=replace
-  textAt('edLibraryNote',replace==='source'?'點縮圖直接替換選取的原物件，保留原路徑。':replace?'點選縮圖帶入設定，按套用確認。':'點選縮圖即可加入舞台，從目前時間顯示到本幕結束。')
+  textAt('edLibraryNote',replace==='quick'?'從這一秒換圖，保留移動與變形。':replace==='source'?'點縮圖直接替換選取的原物件，保留原路徑。':replace?'點選縮圖帶入設定，按套用確認。':'點選縮圖即可加入舞台，從目前時間顯示到本幕結束。')
   search.value=''
   fillShelf()
   library.showModal()
@@ -5950,7 +6421,7 @@ function createEditor(){
   if(view==='edit')textAt('edDialogue',cue?names[cue[2]]+'　'+cue[3]:before?'原版對照 · 回到編輯即可繼續修改':playing?'播放中':'在畫面中拖曳真或桑德拉')
   const a=cast[selected]
   ctx.canvas.style.transform=zoom===1?'':'scale(2) translate(-'+pct(left/480)+',-'+pct(top/240)+')'
-  overlay.hidden=sourcePanel.open||before||playing||a.alpha<.05
+  overlay.hidden=unified&&el('edLayers').open||sourcePanel.open||before||playing||a.alpha<.05
   if(!overlay.hidden){
    const h=['chair','rest','crouch','sit_back','eat'].includes(a.pose)?42:53
    const x=(a.x-left)*zoom,y=(a.y-top)*zoom
@@ -5969,6 +6440,7 @@ function createEditor(){
   syncOrder()
   syncChannels()
   syncInk()
+  if(unified)syncWorkspace()
   el('edSeek').value=time
   textAt('edTime',time.toFixed(2)+' / '+clock.length.toFixed(2)+' s')
   textAt('edPlay',playing?'Ⅱ 暫停':'▶ 播放')
@@ -6098,7 +6570,8 @@ function createEditor(){
   to.push({...step,changes})
   apply(step.changes,step.replace)
   if(step.id!==scene.id)open(step.id)
-  select(step.selected)
+  if(unified&&step.id===scene.id&&(sourcePanel.open||selectedProp()&&el('edLayers').open))paint()
+  else select(step.selected)
   seek(step.time)
  }
  el('edUndo').onclick=()=>historyStep(past,future)
@@ -6125,6 +6598,10 @@ function createEditor(){
   return c
  }
  function select(i){
+  if(unified){
+   sourcePanel.open=el('edLayers').open=false
+   workspaceTab('edit')
+  }
   pause()
   channelTarget=actors[i]
   selected=i;lastHold=undefined
@@ -6157,6 +6634,7 @@ function createEditor(){
   pause()
   if(scene)positions.set(scene.id,{time,selected})
   scene=catalog.get(id)
+  if(unified)resetWorkspace()
   if(![...el('edScene').options].some(o=>o.value===id))el('edSearch').value=''
   newMode='smooth';newWalk=true;lastKey=undefined
   chooseSource('');menuSignature='';originals.clear();sourceMenu.replaceChildren()
@@ -6168,7 +6646,7 @@ function createEditor(){
   for(const b of el('edScenes').children)press(b,b.dataset.scene===id)
   document.title='日子小島 · 演出編輯器 E2.7c｜'+scene.title
   select(pos?.selected??1);compare(false)
-  if(location.protocol!=='file:')history.replaceState(null,'','?story=editor&scene='+encodeURIComponent(id)+'#cabin')
+  if(location.protocol!=='file:')history.replaceState(null,'','?story=editor'+(unified?'':'&layout=classic')+'&scene='+encodeURIComponent(id)+'#cabin')
  }
  for(const [i,id] of ['edMakoto','edSandra'].entries()){
   const b=el(id)
@@ -6203,6 +6681,7 @@ function createEditor(){
   pause();paint()
   const rect=ctx.canvas.getBoundingClientRect(),scale=480/rect.width
   const x=(e.clientX-rect.left)*scale,y=(e.clientY-rect.top)*scale
+  if(unified)return workspacePick(e,x,y,scale)
   // Keep the active inspector's picking order. Cross panels only through a lock.
   let throughProp=false
   if(sourcePanel.open){
@@ -6246,6 +6725,7 @@ function createEditor(){
  }
  stage.onpointermove=e=>{
   if(drag?.key||drag?.pid!==e.pointerId)return
+  if(drag.quick)return moveQuick(e)
   if(drag.source)return moveSource(e)
   if(drag.prop)return moveProp(e)
   const {x,y,a,scale}=drag
@@ -6255,6 +6735,7 @@ function createEditor(){
  }
  function endDrag(e){
   if(drag?.key||drag?.pid!==e.pointerId)return
+  if(drag.quick)return endQuick(e)
   if(drag.source)return dropSource(e)
   if(drag.prop)return dropProp(e)
   const patch=previewPatch
@@ -6265,6 +6746,7 @@ function createEditor(){
  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=endDrag
  document.addEventListener('keydown',e=>{
   if(library.open)return
+  if(e.key==='Escape'&&drag?.quick)return endQuick(e)
   if(e.key==='Escape'&&drag?.source){dropSource(e);return}
   if(e.key==='Escape'&&drag?.pin){endPin(false);return}
   if(e.key==='Escape'&&drag?.key){finishKey(false);return}
@@ -6287,11 +6769,22 @@ function createEditor(){
   if(!d)return
   e.preventDefault()
   const a=cast[selected],step=e.shiftKey?5:1
+  if(unified&&wsPane.dataset.object==='true'&&wsTab!=='detail'){
+   if(!playing&&!locked(wsPicked)&&!el('wsMark').disabled)quickWrite(shiftQuick(quickState,step*d[0],step*d[1]))
+   return
+  }
   if(sourcePanel.open){
    if(locked(chosen))return
    const v=originals.get(chosen)?.row||sourceState(chosen)
    return sourceEdit({dx:limit(v.dx+step*d[0]*origin(v).sign,-480,480),dy:limit(v.dy+step*d[1],-240,240)})
   }
+  if(unified&&el('edLayers').open){
+   const r=selectedProp()
+   if(!r||locked(activeCue)||stamp()<r.time||stamp()>=r.end)return
+   const k=propAt(r,stamp())
+   return storeProp(withKey(r,{...k,x:limit(k.x+step*d[0]*origin(k).sign,-480,480),y:limit(k.y+step*d[1],-240,240)}))
+  }
+  if(unified&&locked(actors[selected]))return
   edit(move(a.x+step*d[0],a.y+step*d[1]))
  })
  el('edCopy').onclick=async()=>{
